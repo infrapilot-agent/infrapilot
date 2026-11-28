@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InfraPilot v0.21</title>
+<style>
+:root{--navy:#0b2540;--navy2:#13365c;--amber:#ffb703;--bg:#eef2f6;--cut:#e76f51;--fill:#2a9d8f;--ink:#12263a;--blue:#1677ff}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
+#top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px;padding:5px 10px;flex:none;flex-wrap:nowrap;overflow-x:auto}
+#top h1{font-size:16px;margin:0;white-space:nowrap}#top .sp{flex:1}
+.tb{background:#ffffff1a;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12px;white-space:nowrap}
+.tb:hover{background:#ffffff33}.tb.on{background:var(--amber);color:var(--navy);font-weight:bold}.tb:disabled{opacity:.35;cursor:default}
+.beta{background:#ffb70333;color:#ffd166;border:1px solid #ffb70366;border-radius:12px;padding:3px 9px;font-size:11px;white-space:nowrap}
+#ribbon{background:#fff;display:flex;gap:0;overflow-x:auto;flex:none;border-bottom:1px solid #d5dde6;padding:2px 4px;position:relative}
+.grp{display:flex;flex-direction:column;padding:0 8px;border-inline-end:1px solid #dfe5ec}
+.grp .gl{font-size:9px;letter-spacing:1px;color:#778;text-align:center;padding:1px 0}
+.grp .gb{display:flex;gap:2px}
+.rb{width:64px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border-radius:6px;cursor:pointer;color:var(--ink);font-size:11px;position:relative}
+.rb:hover{background:#eaf2ff}.rb.on{background:#d6e8ff}.rb.soon{opacity:.5}.rb svg{width:30px;height:30px}
+.rb .bt{position:absolute;top:0;inset-inline-end:4px;background:#f59e0b;color:#fff;font-size:8px;border-radius:3px;padding:0 3px}
+#fly{position:fixed;z-index:50;background:#fff;border-radius:10px;box-shadow:0 6px 24px #0004;min-width:300px;max-height:70vh;overflow:auto;padding:4px;display:none}
+#fly .fi{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:7px;cursor:pointer}
+#fly .fi:hover{background:#e8f1ff}#fly .fi.soon{opacity:.45}#fly .fi b{display:block;font-size:13px}#fly .fi small{color:#667;font-size:11px}
+#dbar{display:flex;align-items:center;gap:4px;padding:4px 10px;background:#fff;border-bottom:1px solid #d5dde6;flex:none;overflow-x:auto;white-space:nowrap}
+#dbar .dt{border:0;background:none;padding:6px 9px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--ink)}
+#dbar .dt:hover{background:#eaf2ff}#dbar .dt.on{background:#d6e8ff;font-weight:bold}#dbar .dt.soon{opacity:.45}
+#dbar input{width:80px;padding:4px;border:1px solid #bcc8d4;border-radius:5px;font-size:12px}
+#mainrow{flex:1;display:flex;min-height:0}
+#left{width:44px;background:#fff;border-inline-end:1px solid #d5dde6;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;flex:none}
+#left button{width:34px;height:34px;border:0;border-radius:8px;background:none;cursor:pointer;font-size:16px}
+#left button:hover{background:#eaf2ff}#left button.on{background:#d6e8ff}#left button:disabled{opacity:.3}
+#center{flex:1;display:flex;flex-direction:column;min-width:0}
+#views{flex:1;display:flex;min-height:0;position:relative;background:#f6f8fa}
+.vw{position:relative;flex:1;min-width:0;min-height:0}.vw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;top:8px;inset-inline:10px;pointer-events:none;display:flex;gap:6px;flex-wrap:wrap;z-index:3}
+#hud span{background:#0b2540e6;color:#fff;border-radius:14px;padding:4px 10px;font-size:12px;font-weight:bold}
+#hud span.c{background:#e76f51e6}#hud span.f{background:#2a9d8fe6}#hud span.p{background:#ffb703;color:#0b2540}
+.vbtn{position:absolute;z-index:3;display:flex;gap:6px}.vbtn button{min-width:40px;height:40px;border-radius:20px;border:0;background:#0b2540e6;color:#fff;cursor:pointer;font-size:12px;padding:0 10px;box-shadow:0 1px 4px #0006}
+.vbtn button.on{background:var(--amber);color:var(--navy)}
+#cube{position:absolute;bottom:10px;inset-inline-start:10px;z-index:3;display:grid;grid-template-columns:repeat(3,38px);gap:3px}
+#cube button{height:30px;border:1px solid #9bb;background:#fff;border-radius:5px;font-size:10px;cursor:pointer}
+#cube button:hover{background:#d6e8ff}
+#e3d{position:absolute;bottom:10px;inset-inline-end:10px;z-index:3;background:#fffd;border-radius:8px;padding:5px 8px;font-size:11px;display:flex;gap:6px;align-items:center}
+#bottom{height:210px;flex:none;display:grid;grid-template-columns:1fr 1.3fr 190px;gap:8px;padding:8px;background:var(--bg);overflow:hidden}
+.card{background:#fff;border-radius:10px;padding:6px;box-shadow:0 1px 3px #0002;min-height:0;overflow:hidden}
+#bottom canvas{width:100%;height:160px;display:block;touch-action:none}
+#bottom h4,#side h3{margin:0 0 3px;font-size:12px;color:var(--navy2)}
+#side{width:320px;flex:none;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px;background:var(--bg);border-inline-start:1px solid #d5dde6}
+.row{display:flex;align-items:center;gap:5px;margin:3px 0}.row label{width:84px;flex:none;font-size:12px}
+.row input[type=range]{flex:1;min-width:0}.row input[type=number],.row select,#side select{width:66px;padding:3px;border:1px solid #bcc8d4;border-radius:4px;font-size:12px}
+.row select{width:auto;max-width:140px}
+button.b{background:var(--navy);color:#fff;border:0;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:12px}
+button.b.a{background:var(--amber);color:var(--navy);font-weight:bold}button.b.d{background:#b33}
+.item{border:1px solid #d5dde6;border-radius:7px;padding:5px;margin:5px 0;background:#f8fafc}
+.kv{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px dashed #e1e7ee}
+.foot{font-size:10px;color:#667}
+#stat{background:#fff;border-top:1px solid #d5dde6;display:flex;gap:14px;align-items:center;padding:4px 12px;font-size:12px;flex:none;overflow-x:auto;white-space:nowrap}
+#stat .mono{font-family:Consolas,monospace}#stat .sp{flex:1}
+#modal{position:fixed;inset:0;background:#0b254099;z-index:100;display:none;align-items:center;justify-content:center}
+#mbox{background:#fff;border-radius:14px;width:min(860px,96vw);max-height:92vh;overflow:auto;box-shadow:0 10px 40px #0007}
+#mbox .mh{background:linear-gradient(90deg,#dbe9fb,#f4f8fd);padding:14px 18px;display:flex;align-items:center;gap:10px;font-weight:bold;font-size:16px}
+#mbox .mb{padding:16px 18px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cd{border:1px solid #d5dde6;border-radius:10px;padding:12px;cursor:pointer;background:#fff;text-align:start}
+.cd:hover{border-color:var(--blue);background:#f4f9ff}.cd.soon{opacity:.5;cursor:default}.cd b{display:block;font-size:14px}.cd small{color:#556}
+.cd .nx{color:#1677ff;font-size:11px;display:block;margin-top:4px}
+.pill{background:#e0efff;color:#1565c0;border-radius:8px;padding:1px 7px;font-size:10px;margin-inline-start:6px}
+.bar{height:10px;background:#e6e9ee;border-radius:6px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--blue);width:0}
+table.sc{border-collapse:collapse;width:100%;font-size:12px}table.sc td,table.sc th{border:1px solid #dde3ea;padding:3px 6px;text-align:center}
+
+#side .card{flex:none;overflow:visible}#side{scrollbar-width:thin}
+#bottom{height:clamp(170px,30vh,250px)}
+#bottom .card{display:flex;flex-direction:column;overflow:hidden}
+#bottom canvas{flex:1;min-height:0;height:auto}
+#bottom h4{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;font-size:12.5px}
+#bottom .card table,#bottom .card .qrow{font-size:12.5px}
+@media(max-height:700px){#bottom{height:clamp(150px,28vh,210px)}}
+@media(max-width:900px){#side{display:none}#side.show{display:flex;position:fixed;inset:60px 0 0 0;z-index:40;width:auto}#bottom{grid-template-columns:1fr;height:auto;overflow:auto;max-height:36vh}.cards{grid-template-columns:1fr}#left{display:none}}
+</style></head><body>
+<div id="top"></div><div id="ribbon"></div><div id="dbar"></div>
+<div id="mainrow"><div id="left"></div>
+<div id="center"><div id="views">
+ <div class="vw" id="vw3"><canvas id="c3d"></canvas><div id="hud"></div>
+  <div id="cube"></div><div id="e3d"></div></div>
+ <div class="vw" id="vwp"><canvas id="plan"></canvas>
+  <div class="vbtn" style="bottom:10px;inset-inline-end:10px"><button id="bm"></button><button id="bz1">+</button><button id="bz2">-</button><button id="bf">⤢</button></div></div>
+</div>
+<div id="bottom"><div class="card"><h4><span id="xst"></span> <input id="stn" type="range" min="0" max="100" value="40" style="width:50%"> <b id="stnv"></b></h4><canvas id="xs"></canvas></div>
+<div class="card"><h4 id="lst"></h4><canvas id="ls"></canvas></div><div class="card"><h4 id="qt"></h4><div id="res"></div></div></div></div>
+<aside id="side"><div class="card"><h3 id="h_road"></h3><div id="g"></div><div class="row" id="rowbtn"></div><div class="foot" id="hintbox"></div></div>
+<div class="card"><h3 id="h_pts"></h3><div id="pl"></div></div>
+<div class="card"><h3><span id="h_w"></span> <button id="addw" class="b a">+</button></h3><div id="wl"></div></div>
+<div class="card"><h3><span id="h_z"></span> <button id="addz" class="b a">+</button></h3><div id="zl"></div></div>
+<div class="card foot" id="legend"></div></aside></div>
+<div id="stat"></div><div id="fly"></div><div id="modal"><div id="mbox"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let lang='ar';const L=(a,e)=>lang==='ar'?a:e;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let W=400,H=300,STEP=2,GS=4,CI=1;
+// ---------- terrain (synthetic, domain 2000x2000 m)
+function base(X,Y,t){switch(t){
+ case 'slope':return 100+0.03*X+2*Math.sin(Y/70)+1.2*Math.cos(X/45);
+ case 'valley':return 100+0.00012*(Y-1000)**2/1+3*Math.sin(X/160)+0.004*X;
+ case 'flat':return 100+0.6*Math.sin(X/50)*Math.sin(Y/60);
+ case 'blank':return 100;
+ default:return 100+8*Math.sin(X/180)+6*Math.cos(Y/140)+4*Math.sin((X+Y)/90)+0.004*X+5*Math.exp(-(((X-1000)**2+(Y-900)**2)/90000))}}
+let DEM=null,TEX=null,TEXCV=null;
+function demAt(x,y){const D=DEM,u=clamp(x/D.ds,0,D.nx-1.001),v=clamp(y/D.ds,0,D.ny-1.001),i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*D.nx+i,d=D.d;return d[k]*(1-fu)*(1-fv)+d[k+1]*fu*(1-fv)+d[k+D.nx]*(1-fu)*fv+d[k+D.nx+1]*fu*fv}
+const ground=(x,y)=>(S.real&&S.real.dem&&DEM)?demAt(x,y):base(x+S.zone.x0,y+S.zone.y0,S.terrain);
+// ---------- project state
+function defProject(terrain,x0,y0,size){
+ const w=size,h=size*0.75,P=(fx,fy,dz)=>{const x=Math.round(w*fx),y=Math.round(h*fy);return{x,y,z:+(base(x+x0,y+y0,terrain)+dz).toFixed(2)}};
+ const o={terrain,zone:{x0,y0,size},width:7,n:3,xf:2.5,kerb:0.15,foot:0,elevMode:'endpoints',sel:0,st:40,exag:2,sketch:[],drain:{nodes:[],pipes:[],dia:300,grade:1,cover:0.9},util:{lines:[],clash:0.3,rcover:0.6},rbs:[],sides:[],
+  pts:[P(.1,.67,0),P(.35,.5,1.2),P(.62,.57,-1.2),P(.9,.3,0)],widen:[],zones:[]};
+ o.widen=[{side:'R',s1:Math.round(w*.25),s2:Math.round(w*.4),extra:3.5,taper:Math.round(w*.012)}];
+ o.zones=[{side:'L',s1:Math.round(w*.5),s2:Math.round(w*.7),n:1,type:'none',taper:Math.round(w*.005)}];return o}
+let S=defProject('hills',400,500,400),hasSaved=false;
+function applyZone(){const z=S.zone.size;W=z;H=z*0.75;GS=S.real?W/200:W/200;STEP=Math.max(2,W/200);CI=z>600?2:1}
+try{const t=localStorage.getItem('infrapilot2');if(t){const o=JSON.parse(t);if(o.pts&&o.pts.length>1&&o.zone){S=o;hasSaved=true}}}catch(e){}
+applyZone();
+// ---------- engine
+const trap=(s,s1,s2,t)=>s<s1||s>s2?0:(t>0?Math.min(1,(s-s1)/t,(s2-s)/t):1);
+let R=null,GG=null;
+function densify(){const P=S.pts,out=[];const n=P.length;
+ const g=i=>P[clamp(i,0,n-1)];
+ for(let i=0;i<n-1;i++){const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);const m=n>2?10:1;
+  for(let k=0;k<m;k++){const t=k/m,t2=t*t,t3=t2*t;
+   const f=(a,b,c,d)=>0.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);
+   out.push({x:f(p0.x,p1.x,p2.x,p3.x),y:f(p0.y,p1.y,p2.y,p3.y),z:p1.z+(p2.z-p1.z)*t})}}
+ out.push({x:P[n-1].x,y:P[n-1].y,z:P[n-1].z});return out}
+function sample(){const D=densify(),seg=[];let cum=0;
+ for(let i=0;i<D.length-1;i++){const L2=Math.hypot(D[i+1].x-D[i].x,D[i+1].y-D[i].y);seg.push({a:D[i],b:D[i+1],L:L2,s0:cum});cum+=L2}
+ const total=cum,out=[];let si=0;
+ for(let s=0;s<=total+1e-6;s+=STEP){while(si<seg.length-1&&s>seg[si].s0+seg[si].L)si++;const sg=seg[si];const t=sg.L>0?clamp((s-sg.s0)/sg.L,0,1):0;
+  out.push({s,x:sg.a.x+(sg.b.x-sg.a.x)*t,y:sg.a.y+(sg.b.y-sg.a.y)*t,z:sg.a.z+(sg.b.z-sg.a.z)*t,tx:(sg.b.x-sg.a.x)/sg.L,ty:(sg.b.y-sg.a.y)/sg.L})}
+ return{smp:out,total}}
+function zoneAt(s,side){let n=S.n,type='none';
+ for(const z of S.zones){if(z.side!=='B'&&z.side!==side)continue;const k=trap(s,z.s1,z.s2,z.taper);if(k>0){n=n+(z.n-n)*k;if(k>0.5)type=z.type}}
+ return{n:Math.max(0.2,n),type}}
+const rz=(P,o)=>P.zc-Math.max(0,o-P.m)*P.xf/100;
+function xfAt(s,side){let v=S.xf;for(const z of(S.sups||[])){const k=trap(s,z.s1,z.s2,z.taper);if(k>0){const lowSide=z.dir==='R'?'R':'L';const tgt=side===lowSide?z.e:-z.e;v=v+(tgt-v)*k}}return v}
+function profileZ(d,P){if(d<P.d0){if(P.type==='vditch')return P.ze-0.5*(1-Math.abs(2*d-1));return P.ze}
+ return P.z0+P.sgn*(d-P.d0)/P.n}
+function compute(){
+ const {smp,total}=sample();const t0=performance.now();
+ for(const c of smp){c.side={};
+  for(const sd of['L','R']){
+   let ex=0;for(const w of S.widen)if(w.side==='B'||w.side===sd)ex+=w.extra*trap(c.s,w.s1,w.s2,w.taper);
+   const hw=((S.med||0)>0?S.width:S.width/2)+(S.med||0)/2+ex,nx=sd==='L'?-c.ty:c.ty,ny=sd==='L'?c.tx:-c.tx;
+   const xfv=xfAt(c.s,sd),mm=(S.med||0)/2,ze=c.z-xfv/100*Math.max(0,hw-mm),ex0=c.x+nx*hw,ey0=c.y+ny*hw,ge=ground(ex0,ey0),sgn=ge>ze?1:-1;
+   const zn=zoneAt(c.s,sd);let type=zn.type;if(type==='vditch'&&sgn<0)type='none';
+   const P={hw,xf:xfv,m:mm,zc:c.z,ze,sgn,n:zn.n,type,nx,ny,ex:ex0,ey:ey0,h:clamp(ge-ze,-3,3),d0:0,z0:ze};
+   if(type==='bench')P.d0=2;else if(type==='wall'){P.d0=0.3;P.z0=ze+P.h}else if(type==='vditch')P.d0=1;
+   let toe=60;
+   for(let d=0;d<=60;d+=0.25){const zb=type==='wall'&&d<0.3?(sgn>0?ze+P.h:ze):profileZ(d,P),g=ground(ex0+nx*d,ey0+ny*d);if(sgn>0?zb>=g:zb<=g){toe=d;break}}
+   P.toe=toe;P.zt=ground(ex0+nx*toe,ey0+ny*toe);c.side[sd]=P}
+  c.hwL=c.side.L.hw;c.hwR=c.side.R.hw;
+  let ca=0,fa=0;const dx=0.25;
+  for(const sd of['L','R']){const P=c.side[sd];
+   for(let o=P.m+dx/2;o<P.hw+P.toe;o+=dx){const f=o<=P.hw?rz(P,o):profileZ(o-P.hw,P);const g=ground(c.x+P.nx*o,c.y+P.ny*o);if(g>f)ca+=(g-f)*dx;else fa+=(f-g)*dx}}
+  c.ca=ca;c.fa=fa}
+ let cut=0,fill=0;
+ for(let i=1;i<smp.length;i++){const l=smp[i].s-smp[i-1].s;cut+=(smp[i].ca+smp[i-1].ca)/2*l;fill+=(smp[i].fa+smp[i-1].fa)/2*l}
+ R={smp,total,cut,fill,ms:0};
+ const nx=Math.round(W/GS)+1,ny=Math.round(H/GS)+1;const g=new Float32Array(nx*ny),f=new Float32Array(nx*ny);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i*GS,y=j*GS,gz=ground(x,y);g[j*nx+i]=gz;let z=gz,bi=-1,bd=1e18;
+  for(let k=0;k<smp.length;k++){const dd=(smp[k].x-x)**2+(smp[k].y-y)**2;if(dd<bd){bd=dd;bi=k}}
+  const c=smp[bi],al=(x-c.x)*c.tx+(y-c.y)*c.ty;
+  if(Math.abs(al)<=STEP*1.2){const o=(x-c.x)*(-c.ty)+(y-c.y)*c.tx,P=c.side[o>=0?'L':'R'],ao=Math.abs(o);
+   if(ao<=P.hw)z=rz(P,ao);else if(ao-P.hw<=P.toe)z=profileZ(ao-P.hw,P)}
+  f[j*nx+i]=z}
+ GG={nx,ny,g,f};(S.sides||[]).forEach(retieSide);R.ms=performance.now()-t0}
+// ---------- history
+let HIST=[],HI=-1;
+const snap=()=>JSON.stringify({pts:S.pts,width:S.width,n:S.n,xf:S.xf,med:S.med,sups:S.sups,dspeed:S.dspeed,kerb:S.kerb,foot:S.foot,widen:S.widen,zones:S.zones,sketch:S.sketch,drain:S.drain,util:S.util,rbs:S.rbs,sides:S.sides,pave:S.pave});
+function hist(){const s=snap();if(HIST[HI]===s)return;HIST=HIST.slice(0,HI+1);HIST.push(s);if(HIST.length>100)HIST.shift();HI=HIST.length-1;updUndo()}
+function loadSnap(s){Object.assign(S,JSON.parse(s));S.sel=Math.min(S.sel,S.pts.length-1);build();refresh()}
+function undo(){if(HI>0){HI--;loadSnap(HIST[HI]);updUndo()}}function redo(){if(HI<HIST.length-1){HI++;loadSnap(HIST[HI]);updUndo()}}
+function updUndo(){const u=$('bundo'),r=$('bredo');if(u){u.disabled=HI<=0;r.disabled=HI>=HIST.length-1}}
+// ---------- views
+let viewMode='3d',V={z:1,px:0,py:0},lvlMode=false,sc=1,ox=0,oy=0,sc0=1,ox0=0,oy0=0;
+const plan=$('plan'),pc=plan.getContext('2d'),c3=$('c3d'),cc=c3.getContext('2d');
+let opt={contours:true,mode:'imagery',snapV:true,snapG:true,snapM:true,showSketch:true};
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);return d}
+function setView(m){viewMode=m;$('vw3').style.display=m==='plan'?'none':'block';$('vwp').style.display=m==='3d'?'none':'block';
+ $('vw3').style.flex='1';$('vwp').style.flex='1';
+ const vs=$('views');vs.style.flexDirection=innerWidth<900?'column':'row';chrome();setTimeout(()=>{if(m!=='3d')fitView();refresh()},30)}
+const X=x=>ox+x*sc,Y=y=>oy+(H-y)*sc;
+function contours(ctx,arr,step,col,wd,dash,tx,ty){const{nx,ny}=GG;ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.setLineDash(dash||[]);ctx.beginPath();
+ let lo=1e9,hi=-1e9;for(const v of arr){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+ for(let lv=Math.ceil(lo/step)*step;lv<=hi;lv+=step){for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+  const a=arr[j*nx+i],b=arr[j*nx+i+1],c=arr[(j+1)*nx+i+1],d=arr[(j+1)*nx+i];const p=[];
+  const e=(u,v,x1,y1,x2,y2)=>{if((u-lv)*(v-lv)<0){const t=(lv-u)/(v-u);p.push([x1+(x2-x1)*t,y1+(y2-y1)*t])}};
+  const x0=i*GS,y0=j*GS,x1=x0+GS,y1=y0+GS;e(a,b,x0,y0,x1,y0);e(b,c,x1,y0,x1,y1);e(d,c,x0,y1,x1,y1);e(a,d,x0,y0,x0,y1);
+  if(p.length>=2){ctx.moveTo(X(p[0][0]),Y(p[0][1]));ctx.lineTo(X(p[1][0]),Y(p[1][1]));if(p.length===4){ctx.moveTo(X(p[2][0]),Y(p[2][1]));ctx.lineTo(X(p[3][0]),Y(p[3][1]))}}}}
+ ctx.stroke();ctx.setLineDash([])}
+function fitView(){const r=plan.getBoundingClientRect(),w=r.width,h=r.height;if(!w)return;const b=Math.min(w/W,h/H),o0=(w-W*b)/2,p0=(h-H*b)/2;
+ const xs=S.pts.map(p=>p.x),ys=S.pts.map(p=>p.y),m=W*0.08;const x1=Math.max(0,Math.min(...xs)-m),x2=Math.min(W,Math.max(...xs)+m),y1=Math.max(0,Math.min(...ys)-m),y2=Math.min(H,Math.max(...ys)+m);
+ const z=clamp(Math.min(w/((x2-x1)*b),h/((y2-y1)*b)),0.6,4),cx=(x1+x2)/2,cy=(y1+y2)/2;V.z=z;V.px=w/2-o0-cx*b*z;V.py=h/2-p0-(H-cy)*b*z}
+let dr=null,hover=null,snapBadge=null,measure=null;
+function drawPlan(){
+ const d=fit(plan);const w=plan.width/d,h=plan.height/d;pc.setTransform(d,0,0,d,0,0);pc.direction='ltr';
+ sc0=Math.min(w/W,h/H);ox0=(w-W*sc0)/2;oy0=(h-H*sc0)/2;sc=sc0*V.z;ox=ox0+V.px;oy=oy0+V.py;
+ pc.fillStyle='#f6f8fa';pc.fillRect(0,0,w,h);pc.save();pc.beginPath();pc.rect(ox,oy,W*sc,H*sc);pc.clip();pc.fillStyle='#fff';pc.fillRect(ox,oy,W*sc,H*sc);if(TEXCV&&opt.mode!=='grid')pc.drawImage(TEXCV,ox,oy,W*sc,H*sc);
+ const{nx,ny,g,f}=GG;
+ {const oc=document.createElement('canvas');oc.width=nx;oc.height=ny;const ox2=oc.getContext('2d'),im=ox2.createImageData(nx,ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,df=f[k]-g[k],a=Math.abs(df)>0.03?Math.min(1,(Math.abs(df)-0.03)/0.5)*0.5:0,q=((ny-1-j)*nx+i)*4,c=df>0?[42,157,143]:[231,111,81];im.data[q]=c[0];im.data[q+1]=c[1];im.data[q+2]=c[2];im.data[q+3]=a*255}ox2.putImageData(im,0,0);pc.imageSmoothingEnabled=true;pc.imageSmoothingQuality='high';pc.drawImage(oc,X(0)-GS*sc/2,Y((ny-1)*GS)-GS*sc/2,nx*GS*sc,ny*GS*sc)}
+ if(opt.contours){contours(pc,g,CI,'rgba(90,110,90,.35)',0.7,[3,3]);contours(pc,f,CI,'#4a5d70',0.9)}
+ const sm=R.smp;const line=(fn,col,wd)=>{pc.strokeStyle=col;pc.lineWidth=wd;pc.beginPath();sm.forEach((c,i)=>{const p=fn(c);i?pc.lineTo(X(p[0]),Y(p[1])):pc.moveTo(X(p[0]),Y(p[1]))});pc.stroke()};
+ {pc.beginPath();sm.forEach((c,i)=>{const P=c.side.L;i?pc.lineTo(X(P.ex),Y(P.ey)):pc.moveTo(X(P.ex),Y(P.ey))});for(let i=sm.length-1;i>=0;i--){const c=sm[i],P=c.side.R;pc.lineTo(X(P.ex),Y(P.ey))}pc.closePath();pc.fillStyle='#596069';pc.fill()}
+ if(S.kerb>0){window.__kerbPlan=(window.__kerbPlan||0)+1;for(const sd of['L','R']){pc.beginPath();sm.forEach((c,i)=>{const P=c.side[sd];i?pc.lineTo(X(P.ex),Y(P.ey)):pc.moveTo(X(P.ex),Y(P.ey))});for(let i=sm.length-1;i>=0;i--){const c=sm[i],P=c.side[sd];pc.lineTo(X(P.ex+P.nx*.3),Y(P.ey+P.ny*.3))}pc.closePath();pc.fillStyle='#c9ced6';pc.fill()}}
+ if((S.foot||0)>0){window.__footPlan=(window.__footPlan||0)+1;for(const sd of['L','R']){pc.beginPath();sm.forEach((c,i)=>{const P=c.side[sd];i?pc.lineTo(X(P.ex+P.nx*.3),Y(P.ey+P.ny*.3)):pc.moveTo(X(P.ex+P.nx*.3),Y(P.ey+P.ny*.3))});for(let i=sm.length-1;i>=0;i--){const c=sm[i],P=c.side[sd];pc.lineTo(X(P.ex+P.nx*(0.3+S.foot)),Y(P.ey+P.ny*(0.3+S.foot)))}pc.closePath();pc.fillStyle='#dde2e8';pc.fill()}}
+ if((S.med||0)>0){const mm=S.med/2;pc.beginPath();sm.forEach((c,i)=>{const P=c.side.L,x=c.x+P.nx*mm,y=c.y+P.ny*mm;i?pc.lineTo(X(x),Y(y)):pc.moveTo(X(x),Y(y))});for(let i=sm.length-1;i>=0;i--){const c=sm[i],P=c.side.R;pc.lineTo(X(c.x+P.nx*mm),Y(c.y+P.ny*mm))}pc.closePath();pc.fillStyle='rgba(217,194,152,.75)';pc.fill();for(const sd of['L','R'])line(c=>{const P=c.side[sd];return[c.x+P.nx*mm,c.y+P.ny*mm]},'#b45309',1.2)}
+ for(const sd of['L','R']){line(c=>[c.side[sd].ex,c.side[sd].ey],'#f4f4f4',1.6);line(c=>[c.side[sd].ex+c.side[sd].nx*c.side[sd].toe,c.side[sd].ey+c.side[sd].ny*c.side[sd].toe],'#c1121f',1.4)}
+ const hl=(arr,col,off)=>{for(const z of arr)for(const sd of z.side==='B'?['L','R']:[z.side]){pc.strokeStyle=col;pc.lineWidth=4;pc.beginPath();let on=false;sm.forEach(c=>{if(c.s>=z.s1&&c.s<=z.s2){const P=c.side[sd],x=P.ex+P.nx*off,y=P.ey+P.ny*off;on?pc.lineTo(X(x),Y(y)):pc.moveTo(X(x),Y(y));on=true}});pc.stroke()}};
+ hl(S.widen,'#ffb703',-0.8);hl(S.zones,'#7b2cbf',1.2);
+ pc.strokeStyle='#fff';pc.lineWidth=1;pc.setLineDash([6,5]);line(c=>[c.x,c.y],'#ffd166',1.3);pc.setLineDash([]);
+ pc.fillStyle='#0b2540';pc.font='10px Tahoma';const step50=W>=800?100:50;
+ for(let s=0;s<=R.total;s+=step50){const c=sm[Math.round(s/STEP)];if(c){pc.fillRect(X(c.x)-2,Y(c.y)-2,4,4);pc.fillText(Math.round(s)+'',X(c.x)+5,Y(c.y)-5)}}
+ overlay2D(pc,X,Y);
+ sideDraw(pc,(x,y)=>[X(x),Y(y)],false);
+ rbDraw(pc,(x,y)=>[X(x),Y(y)],false);
+ utilDraw(pc,(x,y)=>[X(x),Y(y)]);
+ drainDraw(pc,(x,y)=>[X(x),Y(y)],false);
+ S.pts.forEach((p,i)=>{pc.beginPath();pc.arc(X(p.x),Y(p.y),i===S.sel?12:10,0,7);pc.fillStyle=i===S.sel?'#ffb703':'#fff';pc.fill();pc.strokeStyle='#0b2540';pc.lineWidth=2;pc.stroke();
+  pc.fillStyle='#0b2540';pc.font='bold 12px Tahoma';pc.fillText(p.z.toFixed(2),X(p.x)+13,Y(p.y)+16);pc.font='10px Tahoma'});
+ {const p=S.pts[S.sel];if(p){const hx=X(p.x),hy=Y(p.y)-40;pc.strokeStyle='#ffb703';pc.lineWidth=2;pc.setLineDash([3,3]);pc.beginPath();pc.moveTo(hx,Y(p.y)-12);pc.lineTo(hx,hy+16);pc.stroke();pc.setLineDash([]);pc.beginPath();pc.arc(hx,hy,18,0,7);pc.fillStyle='#ffb703';pc.fill();pc.strokeStyle='#0b2540';pc.stroke();pc.fillStyle='#0b2540';pc.font='bold 16px Tahoma';pc.textAlign='center';pc.fillText('↕',hx,hy+6);pc.textAlign='start';pc.font='10px Tahoma'}}
+ const cs=sm[clamp(Math.round(S.st/100*R.total/STEP),0,sm.length-1)];if(cs){pc.strokeStyle='#e63946';pc.lineWidth=2;pc.beginPath();for(const sd of['L','R']){const P=cs.side[sd];pc.moveTo(X(cs.x),Y(cs.y));pc.lineTo(X(P.ex+P.nx*P.toe),Y(P.ey+P.ny*P.toe))}pc.stroke()}
+ pc.restore()}
+// overlay: sketch, drawing preview, snap badge, measure (2D screen fn)
+function overlay2D(ctx,fx,fy){
+ if(opt.showSketch)for(const it of S.sketch){ctx.strokeStyle='#7b2cbf';ctx.lineWidth=2;ctx.beginPath();it.pts.forEach((p,i)=>i?ctx.lineTo(fx(p[0]),fy(p[1])):ctx.moveTo(fx(p[0]),fy(p[1])));ctx.stroke()}
+ if(dr&&dr.pts.length){const pts=dr.pts.slice();if(hover&&dr.tool!=='sketch')pts.push([hover.x,hover.y]);
+  let pp=pts;if(dr.tool==='arc'&&pts.length>=3)pp=arcPts(pts[0],pts[1],pts[2]);
+  ctx.strokeStyle=dr.tool==='road'?'#e63946':'#1677ff';ctx.lineWidth=4;ctx.setLineDash([6,4]);ctx.beginPath();pp.forEach((p,i)=>i?ctx.lineTo(fx(p[0]),fy(p[1])):ctx.moveTo(fx(p[0]),fy(p[1])));ctx.stroke();ctx.setLineDash([]);
+  dr.pts.forEach(p=>{ctx.fillStyle='#ffd400';ctx.strokeStyle='#333';ctx.beginPath();ctx.arc(fx(p[0]),fy(p[1]),5,0,7);ctx.fill();ctx.stroke()})}
+ if(measure&&measure.a){const b=measure.b||hover;if(b){ctx.strokeStyle='#e63946';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx(measure.a.x),fy(measure.a.y));ctx.lineTo(fx(b.x),fy(b.y));ctx.stroke()}}
+ if(snapBadge){ctx.strokeStyle='#ff9800';ctx.lineWidth=2;const x=fx(snapBadge.x),y=fy(snapBadge.y);ctx.strokeRect(x-6,y-6,12,12)}}
+function arcPts(a,b,c){const ax=a[0],ay=a[1],bx=b[0],by=b[1],cx=c[0],cy=c[1];const d=2*(ax*(by-cy)+bx*(cy-ay)+cx*(ay-by));if(Math.abs(d)<1e-6)return[a,b,c];
+ const ux=((ax*ax+ay*ay)*(by-cy)+(bx*bx+by*by)*(cy-ay)+(cx*cx+cy*cy)*(ay-by))/d,uy=((ax*ax+ay*ay)*(cx-bx)+(bx*bx+by*by)*(ax-cx)+(cx*cx+cy*cy)*(bx-ax))/d;
+ const r=Math.hypot(ax-ux,ay-uy);let a0=Math.atan2(ay-uy,ax-ux),a1=Math.atan2(by-uy,bx-ux),a2=Math.atan2(cy-uy,cx-ux);
+ const norm=t=>{while(t<0)t+=2*Math.PI;while(t>=2*Math.PI)t-=2*Math.PI;return t};const ccw=norm(a2-a0)>norm(a1-a0);const sweep=ccw?norm(a2-a0):-(2*Math.PI-norm(a2-a0));
+ const out=[];for(let i=0;i<=24;i++){const t=a0+sweep*i/24;out.push([ux+r*Math.cos(t),uy+r*Math.sin(t)])}return out}
+// ---------- 3D
+let C={az:-0.6,el:0.62,dist:520,tx:200,ty:150,tz:0},ZR=100;
+function camReset(kind){ZR=ground(W/2,H/2);const m=Math.max(W,H);C.tx=W/2;C.ty=H/2;C.tz=0;
+ if(kind==='top'){C.az=-Math.PI/2;C.el=1.5;C.dist=m*1.05}else if(kind==='front'){C.az=-Math.PI/2;C.el=0.12;C.dist=m*1.1}else if(kind==='side'){C.az=0;C.el=0.12;C.dist=m*1.1}else{C.az=-0.6;C.el=0.62;C.dist=m*1.1}
+ if(S.pts&&S.pts.length>1){const xs=S.pts.map(p=>p.x),ys=S.pts.map(p=>p.y),ex=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys),70);C.tx=(Math.max(...xs)+Math.min(...xs))/2;C.ty=(Math.max(...ys)+Math.min(...ys))/2;C.dist=Math.min(C.dist,ex*(kind==='top'?1.15:1.6))}}
+function cam(w,h){const ce=Math.cos(C.el),se=Math.sin(C.el);const px=C.tx+C.dist*ce*Math.cos(C.az),py=C.ty+C.dist*ce*Math.sin(C.az),pz=C.tz+C.dist*se;
+ let fx=C.tx-px,fy=C.ty-py,fz=C.tz-pz;const fl=Math.hypot(fx,fy,fz);fx/=fl;fy/=fl;fz/=fl;
+ let rx=fy,ry=-fx,rz=0;const rl=Math.hypot(rx,ry)||1;rx/=rl;ry/=rl;const ux=ry*fz-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy-ry*fx;
+ return{px,py,pz,fx,fy,fz,rx,ry,rz,ux,uy,uz,f:Math.min(w,h)*1.0,cx:w/2,cy:h/2,w,h}}
+function pj(K,x,y,z){const X_=x-K.px,Y_=y-K.py,Z_=(z-ZR)*S.exag-K.pz;const zc=X_*K.fx+Y_*K.fy+Z_*K.fz;if(zc<2)return null;
+ return[K.cx+K.f*(X_*K.rx+Y_*K.ry+Z_*K.rz)/zc,K.cy-K.f*(X_*K.ux+Y_*K.uy+Z_*K.uz)/zc,zc]}
+function hash(i,j){const s=Math.sin(i*12.9898+j*78.233)*43758.5453;return s-Math.floor(s)}
+const hex=(r,g,b)=>`rgb(${r|0},${g|0},${b|0})`;
+let TR=0,TG=0,TB=0;
+function texAt(x,y,gs){const T=TEX,k=T.w/W,h=gs*k*.3;let r=0,g=0,b=0;for(const[dx,dy]of[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]]){const px=clamp(Math.round(x*k+dx*h),0,T.w-1),py=clamp(Math.round((H-y)*k+dy*h),0,T.h-1),o=(py*T.w+px)*4;r+=T.d[o];g+=T.d[o+1];b+=T.d[o+2]}TR=r/5;TG=g/5;TB=b/5}
+function tri(P0,P1,P2,T0,T1,T2){const c=cc;const dx1=T1[0]-T0[0],dy1=T1[1]-T0[1],dx2=T2[0]-T0[0],dy2=T2[1]-T0[1],det=dx1*dy2-dx2*dy1;if(!det)return;
+ const a=((P1[0]-P0[0])*dy2-(P2[0]-P0[0])*dy1)/det,bb=((P1[1]-P0[1])*dy2-(P2[1]-P0[1])*dy1)/det,cx=((P2[0]-P0[0])*dx1-(P1[0]-P0[0])*dx2)/det,dd=((P2[1]-P0[1])*dx1-(P1[1]-P0[1])*dx2)/det,e=P0[0]-a*T0[0]-cx*T0[1],f=P0[1]-bb*T0[0]-dd*T0[1];
+ const mx=(P0[0]+P1[0]+P2[0])/3,my=(P0[1]+P1[1]+P2[1])/3,ex=(p)=>[p[0]+(p[0]-mx)*0.06+Math.sign(p[0]-mx)*0.4,p[1]+(p[1]-my)*0.06+Math.sign(p[1]-my)*0.4];const q0=ex(P0),q1=ex(P1),q2=ex(P2);
+ c.save();c.beginPath();c.moveTo(q0[0],q0[1]);c.lineTo(q1[0],q1[1]);c.lineTo(q2[0],q2[1]);c.closePath();c.clip();c.transform(a,bb,cx,dd,e,f);c.drawImage(TEXCV,0,0);c.restore()}
+function draw3D(){
+ const d=fit(c3),w=c3.width/d,h=c3.height/d;cc.setTransform(d,0,0,d,0,0);cc.direction='ltr';
+ const gr=cc.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#dfe9f5');gr.addColorStop(1,'#f7f9fb');cc.fillStyle=gr;cc.fillRect(0,0,w,h);
+ const K=cam(w,h),{nx,ny,g,f}=GG;const pv=new Array(nx*ny);let lo=1e9,hi=-1e9;for(let i=0;i<f.length;i++){lo=Math.min(lo,f[i]);hi=Math.max(hi,f[i])}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)pv[j*nx+i]=pj(K,i*GS,j*GS,f[j*nx+i]);
+ const polys=[];const E=S.exag;
+ for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx+1,dd=a+nx;const A=pv[a],B=pv[b],Cc=pv[c],D=pv[dd];if(!A||!B||!Cc||!D)continue;
+  polys.push({d:(A[2]+B[2]+Cc[2]+D[2])/4,t:0,i,j,a,b,c,dd})}
+ const hideRoad=dr&&dr.tool==='road'&&dr.pts.length,sm=hideRoad?[]:R.smp;
+ const road=(p1,p2,p3,p4,col,bias)=>{if(!p1||!p2||!p3||!p4)return;polys.push({d:(p1[2]+p2[2]+p3[2]+p4[2])/4-bias,t:1,p:[p1,p2,p3,p4],col})};
+ for(let k=0;k<sm.length-1;k++){const a=sm[k],b=sm[k+1];
+  const e=(c,sd)=>{const P=c.side[sd];return pj(K,P.ex,P.ey,P.ze+0.05)};
+  const cn=c=>pj(K,c.x,c.y,c.z+0.05);const t=(c,sd)=>{const P=c.side[sd];return pj(K,P.ex+P.nx*P.toe,P.ey+P.ny*P.toe,P.zt)};
+  const shade='#3d424a',mm=(S.med||0)/2;
+  const md=(c,sd)=>{const P=c.side[sd];return pj(K,c.x+P.nx*mm,c.y+P.ny*mm,c.z+0.05)};
+  if(mm>0){road(e(a,'L'),e(b,'L'),md(b,'L'),md(a,'L'),shade,1.5);road(md(a,'L'),md(b,'L'),cn(b),cn(a),'#c9b489',1.5);
+   road(cn(a),cn(b),md(b,'R'),md(a,'R'),'#c9b489',1.5);road(md(a,'R'),md(b,'R'),e(b,'R'),e(a,'R'),shade,1.5);
+   for(const sd of['L','R']){const p=md(a,sd),q=md(b,sd);if(p&&q)polys.push({d:(p[2]+q[2])/2-2.1,t:2,p:[p,q],col:'#d4a017',lw:1.2})}}
+  else{road(e(a,'L'),e(b,'L'),cn(b),cn(a),shade,1.5);road(cn(a),cn(b),e(b,'R'),e(a,'R'),shade,1.5)}
+  if(S.kerb>0){window.__kerb3d=(window.__kerb3d||0)+1;for(const sd of['L','R']){const ko=c=>{const P=c.side[sd];return pj(K,P.ex,P.ey,P.ze+0.05)},kt=c=>{const P=c.side[sd];return pj(K,P.ex,P.ey,P.ze+S.kerb+0.05)},ki=c=>{const P=c.side[sd];return pj(K,P.ex+P.nx*.25,P.ey+P.ny*.25,P.ze+S.kerb+0.05)};
+   road(ko(a),ko(b),kt(b),kt(a),'#8f969e',1.7);road(kt(a),kt(b),ki(b),ki(a),'#c9ced6',1.7)}}
+  if((S.foot||0)>0)for(const sd of['L','R']){const fo=c=>{const P=c.side[sd];return pj(K,P.ex+P.nx*.25,P.ey+P.ny*.25,P.ze+S.kerb+0.05)},fi=c=>{const P=c.side[sd];return pj(K,P.ex+P.nx*(.25+S.foot),P.ey+P.ny*(.25+S.foot),P.ze+S.kerb+0.05)};
+   road(fo(a),fo(b),fi(b),fi(a),'#dde2e8',1.6)}
+  for(const sd of['L','R']){const sg=a.side[sd].sgn;road(e(a,sd),e(b,sd),t(b,sd),t(a,sd),sg>0?'#c68a58':'#66a077',0.8)}
+  if(k%4<2){const p=cn(a),q=cn(b);if(p&&q)polys.push({d:(p[2]+q[2])/2-2,t:2,p:[p,q]})}
+  for(const sd of['L','R']){const p=t(a,sd),q=t(b,sd);if(p&&q)polys.push({d:(p[2]+q[2])/2-1.2,t:2,p:[p,q],col:a.side[sd].sgn>0?'#8a4f22':'#2f6b45',lw:1.6});const p2=e(a,sd),q2=e(b,sd);if(p2&&q2)polys.push({d:(p2[2]+q2[2])/2-2.2,t:2,p:[p2,q2],col:'#f4f4f4',lw:1.1})}}
+ polys.sort((u,v)=>v.d-u.d);
+ const CIv=CI;
+ for(const o of polys){
+  if(o.t===0){const A=pv[o.a],B=pv[o.b],Cc=pv[o.c],D=pv[o.dd];const fa=f[o.a],fb=f[o.b],fc=f[o.c],fd=f[o.dd];const df=(fa+fb+fc+fd-g[o.a]-g[o.b]-g[o.c]-g[o.dd])/4;
+   const zx=((fb-fa)+(fc-fd))/(2*GS)*E,zy=((fd-fa)+(fc-fb))/(2*GS)*E;const nl=Math.hypot(zx,zy,1);const lt=(-zx*0.4+zy*0.5+0.77)/nl;let sh=0.6+0.4*clamp(lt,0,1);
+   const zm=(fa+fb+fc+fd)/4,tt=(zm-lo)/Math.max(hi-lo,1);let r,gg,b2;
+   if(false){}
+   else if(opt.mode==='grid'){r=240;gg=243;b2=246}
+   else if(opt.mode==='topo'){r=90+tt*140;gg=150+tt*30-tt*tt*40;b2=80+tt*40}
+   else if(TEX&&opt.mode==='imagery'){texAt((o.i+.5)*GS,(o.j+.5)*GS,GS);r=TR;gg=TG;b2=TB;sh=0.8+0.2*(sh-0.6)/0.4}
+   else{const n=hash(o.i,o.j),m=hash(o.i*3,o.j*7);r=95+tt*70+n*30;gg=125+tt*30+m*25-n*10;b2=70+tt*40+n*15}
+   {const w=clamp((Math.abs(df)-0.03)/0.6,0,1)*0.8;if(w>0){const tr=df>0?[96,160,118]:[214,138,86];r=r+(tr[0]-r)*w;gg=gg+(tr[1]-gg)*w;b2=b2+(tr[2]-b2)*w}}if(HQ&&TEXCV&&opt.mode==='imagery'){const kx=TEXCV.width/W,ky=TEXCV.height/H,u=(i2)=>i2*GS*kx,vv=(j2)=>(H-j2*GS)*ky,i0=o.i,j0=o.j;
+    tri(A,B,D,[u(i0),vv(j0)],[u(i0+1),vv(j0)],[u(i0),vv(j0+1)]);tri(B,Cc,D,[u(i0+1),vv(j0)],[u(i0+1),vv(j0+1)],[u(i0),vv(j0+1)]);
+    const al=Math.min(.45,(1-sh)*1.1),tw2=clamp((Math.abs(df)-0.03)/0.6,0,1)*0.55;cc.beginPath();cc.moveTo(A[0],A[1]);cc.lineTo(B[0],B[1]);cc.lineTo(Cc[0],Cc[1]);cc.lineTo(D[0],D[1]);cc.closePath();
+    if(al>0.01){cc.fillStyle='rgba(0,0,0,'+al.toFixed(3)+')';cc.fill()}if(tw2>0.02){cc.fillStyle=(df>0?'rgba(60,170,120,':'rgba(220,130,70,')+tw2.toFixed(3)+')';cc.fill()}}
+   else{cc.fillStyle=cc.strokeStyle=hex(r*sh,gg*sh,b2*sh);cc.lineWidth=0.9;cc.lineJoin='round';cc.beginPath();cc.moveTo(A[0],A[1]);cc.lineTo(B[0],B[1]);cc.lineTo(Cc[0],Cc[1]);cc.lineTo(D[0],D[1]);cc.closePath();cc.fill();cc.stroke();}
+   if(opt.mode==='grid'){cc.strokeStyle='#cfd5db';cc.lineWidth=0.5;cc.stroke()}
+   if(opt.contours){const mn=Math.min(fa,fb,fc,fd),mx=Math.max(fa,fb,fc,fd);
+    for(let lv=Math.ceil(mn/CIv)*CIv;lv<=mx;lv+=CIv){const seg=[];const ed=(P,Q,u,v)=>{if((u-lv)*(v-lv)<0){const t=(lv-u)/(v-u);seg.push([P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t])}};
+     ed(A,B,fa,fb);ed(B,Cc,fb,fc);ed(D,Cc,fd,fc);ed(A,D,fa,fd);
+     if(seg.length>=2){const maj=Math.abs(Math.round(lv/CIv)%5)===0;cc.strokeStyle=maj?'#d62828':'#1fb8c9';cc.lineWidth=maj?1.1:0.7;cc.beginPath();cc.moveTo(seg[0][0],seg[0][1]);cc.lineTo(seg[1][0],seg[1][1]);if(seg.length===4){cc.moveTo(seg[2][0],seg[2][1]);cc.lineTo(seg[3][0],seg[3][1])}cc.stroke()}}}}
+  else if(o.t===1){cc.fillStyle=cc.strokeStyle=o.col;cc.lineWidth=0.6;cc.beginPath();o.p.forEach((q,i)=>i?cc.lineTo(q[0],q[1]):cc.moveTo(q[0],q[1]));cc.closePath();cc.fill();cc.stroke()}
+  else{cc.strokeStyle=o.col||'#ffd166';cc.lineWidth=o.lw||2;cc.lineCap='round';cc.beginPath();cc.moveTo(o.p[0][0],o.p[0][1]);cc.lineTo(o.p[1][0],o.p[1][1]);cc.stroke()}}
+ // overlays: sketch, drawing, points, station
+ const gz=(x,y)=>ground(x,y);const proj2=(x,y)=>pj(K,x,y,gz(x,y)+0.2);
+ const fx=x=>x,fy=y=>y;
+ const lineG=(pts,col,wd,dash)=>{cc.strokeStyle=col;cc.lineWidth=wd;cc.setLineDash(dash||[]);cc.beginPath();let on=false;for(const p of pts){const q=proj2(p[0],p[1]);if(!q){on=false;continue}on?cc.lineTo(q[0],q[1]):cc.moveTo(q[0],q[1]);on=true}cc.stroke();cc.setLineDash([])};
+ if(opt.showSketch)for(const it of S.sketch)lineG(it.pts,'#7b2cbf',2.5);
+ if(dr&&dr.pts.length){const pts=dr.pts.slice();if(hover&&dr.tool!=='sketch')pts.push([hover.x,hover.y]);const pp=dr.tool==='arc'&&pts.length>=3?arcPts(pts[0],pts[1],pts[2]):pts;
+  lineG(pp,dr.tool==='road'?'#ff2d3d':'#1677ff',5,[8,5]);dr.pts.forEach(p=>{const q=proj2(p[0],p[1]);if(q){cc.fillStyle='#ffd400';cc.strokeStyle='#222';cc.lineWidth=2.5;cc.beginPath();cc.arc(q[0],q[1],5,0,7);cc.fill();cc.stroke()}})}
+ if(measure&&measure.a){const b=measure.b||hover;if(b)lineG([[measure.a.x,measure.a.y],[b.x,b.y]],'#e63946',2.5)}
+ sideDraw(cc,(x,y,z)=>{const q=pj(K,x,y,z===undefined?ground(x,y):z);return q&&[q[0],q[1]]},true);
+ rbDraw(cc,(x,y,z)=>{const q=pj(K,x,y,z===undefined?ground(x,y):z);return q&&[q[0],q[1]]},true);
+ utilDraw(cc,(x,y,z)=>{const q=pj(K,x,y,z===undefined?ground(x,y)+0.4:z);return q&&[q[0],q[1]]});
+ drainDraw(cc,(x,y,z)=>{const q=pj(K,x,y,z===undefined?ground(x,y)+0.4:z);return q&&[q[0],q[1]]},true);
+ (hideRoad?[]:S.pts).forEach((p,i)=>{const q=pj(K,p.x,p.y,p.z+0.3);if(!q)return;p.__q=q;cc.beginPath();cc.arc(q[0],q[1],i===S.sel?9:7,0,7);cc.fillStyle=i===S.sel?'#ffb703':'#ffd400';cc.fill();cc.strokeStyle='#222';cc.lineWidth=1.5;cc.stroke()});
+ {const p=hideRoad?null:S.pts[S.sel];if(p){const q0=pj(K,p.x,p.y,p.z),q1=pj(K,p.x,p.y,p.z+12/S.exag*1.0+4);if(q0&&q1){cc.strokeStyle='#ffb703';cc.lineWidth=2;cc.setLineDash([3,3]);cc.beginPath();cc.moveTo(q0[0],q0[1]);cc.lineTo(q1[0],q1[1]);cc.stroke();cc.setLineDash([]);cc.beginPath();cc.arc(q1[0],q1[1],15,0,7);cc.fillStyle='#ffb703';cc.fill();cc.strokeStyle='#0b2540';cc.stroke();cc.fillStyle='#0b2540';cc.font='bold 14px Tahoma';cc.textAlign='center';cc.fillText('↕',q1[0],q1[1]+5);cc.textAlign='start';cc.fillText?0:0;p.__h=q1;cc.fillStyle='#0b2540';cc.fillText(p.z.toFixed(2)+' m',q1[0]+20,q1[1]+4)}}}
+ const cs=sm[clamp(Math.round(S.st/100*R.total/STEP),0,sm.length-1)];if(cs){const a=pj(K,cs.x,cs.y,cs.z),b=pj(K,cs.x,cs.y,cs.z+25/S.exag+6);if(a&&b){cc.strokeStyle='#e63946';cc.lineWidth=2.5;cc.beginPath();cc.moveTo(a[0],a[1]);cc.lineTo(b[0],b[1]);cc.stroke();cc.fillStyle='#e63946';cc.font='11px Tahoma';cc.fillText('CH '+Math.round(cs.s),b[0]+4,b[1])}}
+ if(snapBadge){const q=proj2(snapBadge.x,snapBadge.y);if(q){cc.strokeStyle='#ff9800';cc.lineWidth=2;cc.strokeRect(q[0]-7,q[1]-7,14,14)}}
+ c3._K=K}
+// 3D picking
+function pick3(sx,sy){const K=c3._K;if(!K)return null;const dx=K.fx+K.rx*((sx-K.cx)/K.f)+K.ux*(-(sy-K.cy)/K.f),dy=K.fy+K.ry*((sx-K.cx)/K.f)+K.uy*(-(sy-K.cy)/K.f),dz=K.fz+K.rz*((sx-K.cx)/K.f)+K.uz*(-(sy-K.cy)/K.f);
+ const dl=Math.hypot(dx,dy,dz),ux=dx/dl,uy=dy/dl,uz=dz/dl;const hz=(x,y)=>(ground(x,y)-ZR)*S.exag;
+ let t=1,step=C.dist/150,prevT=0,hit=false;for(let n=0;n<600;n++){t+=step;const x=K.px+ux*t,y=K.py+uy*t,z=K.pz+uz*t;if(z<=hz(x,y)){hit=true;break}prevT=t}
+ if(!hit)return null;let a=prevT,b=t;for(let n=0;n<12;n++){const m=(a+b)/2,x=K.px+ux*m,y=K.py+uy*m,z=K.pz+uz*m;if(z<=hz(x,y))b=m;else a=m}
+ const x=K.px+ux*b,y=K.py+uy*b;if(x<-5||y<-5||x>W+5||y>H+5)return null;return{x:clamp(x,0,W),y:clamp(y,0,H)}}
+// ---------- sections
+function drawXS(){const cv=$('xs'),d=fit(cv),c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.direction='ltr';const w=cv.width/d,h=cv.height/d;c.clearRect(0,0,w,h);
+ const k=clamp(Math.round(S.st/100*R.total/STEP),0,R.smp.length-1),cs=R.smp[k];$('stnv').textContent=L('م ','CH ')+cs.s.toFixed(0);
+ const span=Math.max(cs.hwL+cs.side.L.toe,cs.hwR+cs.side.R.toe,15)+4,pts=[];let lo=1e9,hi=-1e9;
+ for(let o=-span;o<=span;o+=0.5){const sd=o>=0?'L':'R',P=cs.side[sd],ao=Math.abs(o);const g=ground(cs.x+P.nx*ao,cs.y+P.ny*ao);
+  const f=ao<=P.hw?rz(P,ao):(ao-P.hw<=P.toe?profileZ(ao-P.hw,P):g);pts.push([o,g,f]);lo=Math.min(lo,g,f);hi=Math.max(hi,g,f)}
+ const sx=w/(2*span),sy=(h-24)/Math.max(hi-lo,1);const px=o=>w/2+o*sx,py=z=>h-10-(z-lo)*sy;
+ const pl=(i,col,wd)=>{c.strokeStyle=col;c.lineWidth=wd;c.beginPath();pts.forEach((p,j)=>j?c.lineTo(px(p[0]),py(p[i])):c.moveTo(px(p[0]),py(p[i])));c.stroke()};
+ c.fillStyle='rgba(42,157,143,.25)';c.beginPath();pts.forEach((p,j)=>j?c.lineTo(px(p[0]),py(p[2])):c.moveTo(px(p[0]),py(p[2])));for(let j=pts.length-1;j>=0;j--)c.lineTo(px(pts[j][0]),py(pts[j][1]));c.fill();
+ pl(1,'#2a9d8f',2);pl(2,'#0b2540',2.5);c.fillStyle='#456';c.font='10px Tahoma';c.fillText(L('حفر ','Cut ')+cs.ca.toFixed(1)+' m²   '+L('ردم ','Fill ')+cs.fa.toFixed(1)+' m²',8,11);
+ window.__xsDims=(window.__xsDims||0)+1;
+ const zAt=o=>pts[clamp(Math.round((o+span)*2),0,pts.length-1)][2];
+ for(const sd of['L','R']){const P=cs.side[sd],hw=P.hw,sgn=sd==='L'?1:-1,xc=px(0),xe=px(sgn*hw),xm=px(sgn*hw/2);
+  const yD=Math.min(py(rz(P,hw/2))+18,h-4);
+  c.strokeStyle='#64748b';c.lineWidth=1;c.beginPath();c.moveTo(xc,yD);c.lineTo(xe,yD);c.moveTo(xc,yD-3);c.lineTo(xc,yD+3);c.moveTo(xe,yD-3);c.lineTo(xe,yD+3);c.stroke();
+  c.fillStyle='#0b2540';c.font='10px Tahoma';c.textAlign='center';c.fillText(hw.toFixed(2)+' m',xm,Math.min(yD+11,h-2));
+  c.fillStyle='#456';c.fillText(P.xf.toFixed(1)+'%',xm,Math.max(py(rz(P,hw/2))-8,10));
+  if(P.toe>0.5){c.fillStyle=P.sgn>0?'#8a4f22':'#2f6b45';c.fillText('1:'+S.n,px(sgn*(hw+P.toe*0.55)),py(zAt(sgn*(hw+P.toe*0.55)))-6)}
+  if(S.kerb>0){const yk=py(rz(P,hw));c.strokeStyle='#8f969e';c.lineWidth=2.5;c.beginPath();c.moveTo(xe,yk);c.lineTo(xe,yk-Math.max(S.kerb*sy,3));c.stroke()}
+  c.textAlign='start'}}
+let lsI=null,lsDrag=null,lsFrozen=null;
+function ptStations(){const a=[0];for(let i=1;i<S.pts.length;i++)a.push(a[i-1]+Math.hypot(S.pts[i].x-S.pts[i-1].x,S.pts[i].y-S.pts[i-1].y));return a}
+let lsHover=null;
+function drawLS(){const cv=$('ls'),d=fit(cv),c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.direction='ltr';const w=cv.width/d,h=cv.height/d;c.clearRect(0,0,w,h);
+ const sm=R.smp;let lo=1e9,hi=-1e9;sm.forEach(p=>{const g=ground(p.x,p.y);lo=Math.min(lo,g,p.z);hi=Math.max(hi,g,p.z)});
+ if(lsFrozen){lo=lsFrozen[0];hi=lsFrozen[1]}else{lo-=1;hi+=1}
+ const items=[...S.widen.map(o=>({o,col:'#ffb703',lab:L('توسعة ','Widen ')})),...S.zones.map(o=>({o,col:'#7b2cbf',lab:L('ميل ','Batter ')})),...(S.sups||[]).map(o=>({o,col:'#1677ff',lab:L('تدرج ','Sup ')}))];
+ const barH=Math.min(60,items.length*16+4),top=16,bot=h-barH-6;
+ const px=s=>14+s/R.total*(w-28),py=z=>bot-(z-lo)/Math.max(hi-lo,1)*(bot-top);
+ [['g','#2a9d8f'],['z','#0b2540']].forEach(([k,col])=>{c.strokeStyle=col;c.lineWidth=2;c.beginPath();sm.forEach((p,i)=>{const v=k==='g'?ground(p.x,p.y):p.z;i?c.lineTo(px(p.s),py(v)):c.moveTo(px(p.s),py(v))});c.stroke()});
+ const cs=sm[clamp(Math.round(S.st/100*R.total/STEP),0,sm.length-1)];c.strokeStyle='#e63946';c.lineWidth=1.5;c.beginPath();c.moveTo(px(cs.s),0);c.lineTo(px(cs.s),bot);c.stroke();
+ c.fillStyle='#456';c.font='10px Tahoma';c.fillText(lo.toFixed(1)+' - '+hi.toFixed(1)+' m',8,11);
+ const hs=[],st=ptStations();
+ S.pts.forEach((p,i)=>{const x=px(st[i]),y=py(p.z);hs.push({t:'pt',i,x,y});c.beginPath();c.arc(x,y,i===S.sel?11:9,0,7);c.fillStyle=i===S.sel?'#ffb703':'#fff';c.fill();c.strokeStyle='#0b2540';c.lineWidth=2;c.stroke();c.fillStyle='#0b2540';c.font='bold 11px Tahoma';c.fillText(p.z.toFixed(2),x+12,y-6)});
+ items.forEach((it,r)=>{const y=bot+14+r*16;c.strokeStyle=it.col;c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(px(it.o.s1),y);c.lineTo(px(it.o.s2),y);c.stroke();c.lineCap='butt';
+  for(const k of['s1','s2']){const x=px(it.o[k]);hs.push({t:'bar',o:it.o,k,x,y});c.beginPath();c.arc(x,y,7,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle=it.col;c.lineWidth=2.5;c.stroke()}
+  c.fillStyle='#456';c.font='10px Tahoma';c.fillText(it.lab+Math.round(it.o.s1)+'-'+Math.round(it.o.s2),Math.min(px(it.o.s2)+12,w-80),y+3)});
+ if(lsHover){const s2=clamp((lsHover.x-14)/(w-28),0,1)*R.total,z2=lo+(bot-lsHover.y)/(bot-top)*(hi-lo);
+  c.strokeStyle='#94a3b8';c.lineWidth=0.8;c.setLineDash([4,4]);c.beginPath();c.moveTo(lsHover.x,top);c.lineTo(lsHover.x,bot);c.moveTo(14,lsHover.y);c.lineTo(w-14,lsHover.y);c.stroke();c.setLineDash([]);
+  c.fillStyle='#0b2540';c.font='bold 11px Tahoma';c.textAlign='end';c.fillText('Ch: '+s2.toFixed(1)+' m  Elev: '+z2.toFixed(2)+' m',w-16,13);c.textAlign='start'}
+ lsI={px,py,lo,hi,bot,top,w,hs}}
+(function(){const cv=$('ls');const pp=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ function mv(x,y){const I=lsI,s=clamp((x-14)/(I.w-28),0,1);
+  if(lsDrag.t==='pt')S.pts[lsDrag.i].z=+clamp(I.lo+(I.bot-y)/(I.bot-I.top)*(I.hi-I.lo),0,400).toFixed(2);
+  else if(lsDrag.t==='bar'){const o=lsDrag.o,v=Math.round(s*R.total);if(lsDrag.k==='s1')o.s1=Math.min(v,o.s2-1);else o.s2=Math.max(v,o.s1+1)}
+  else{S.st=Math.round(s*100);$('stn').value=S.st}refresh()}
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const[x,y]=pp(e);let b=null,bd=24;for(const h of lsI.hs){const dd=Math.hypot(h.x-x,h.y-y);if(dd<bd){bd=dd;b=h}}
+  lsFrozen=[lsI.lo,lsI.hi];lsDrag=b||{t:'scrub'};if(b&&b.t==='pt')S.sel=b.i;mv(x,y)};
+ cv.onpointermove=e=>{const[x,y]=pp(e);lsHover={x,y};if(!lsDrag){refresh();return}mv(x,y)};
+ cv.onpointerleave=()=>{lsHover=null;refresh()};
+ const addAt=(x,y)=>{const I=lsI;if(!I)return;const s2=clamp((x-14)/(I.w-28),0,1)*R.total,z2=+(I.lo+(I.bot-y)/(I.bot-I.top)*(I.hi-I.lo)).toFixed(2);
+  const st=ptStations();let idx=S.pts.length;for(let i=0;i<st.length;i++)if(st[i]>s2){idx=i;break}
+  const c=R.smp[clamp(Math.round(s2/STEP),0,R.smp.length-1)];
+  S.pts.splice(idx,0,{x:Math.round(c.x),y:Math.round(c.y),z:z2});S.sel=idx;hist();build();refresh();toast(L('اتضافت نقطة على القطاع الطولي','Point added on the long section'))};
+ cv.oncontextmenu=e=>{e.preventDefault();const[x,y]=pp(e);addAt(x,y)};
+ cv.ondblclick=e=>{e.preventDefault();const[x,y]=pp(e);addAt(x,y)};
+ const end=()=>{if(!lsDrag)return;lsDrag=null;lsFrozen=null;hist();build();refresh()};cv.onpointerup=end;cv.onpointercancel=end})();
+function drawRes(){const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;const p=S.pts[S.sel];
+ $('hud').innerHTML=`<span class="c">${L('حفر','Cut')} ${R.cut.toFixed(0)} m³</span><span class="f">${L('ردم','Fill')} ${R.fill.toFixed(0)} m³</span><span>${L('طول','Length')} ${R.total.toFixed(0)} m</span>`+(p?`<span class="p">${L('نقطة','Pt')} ${S.sel+1}: ${L('منسوب','level')} ${p.z.toFixed(2)}</span>`:'');
+ $('res').innerHTML=kv(L('طول الطريق','Length'),R.total.toFixed(1)+' m')+kv(L('حفر','Cut'),R.cut.toFixed(0)+' m³')+kv(L('ردم','Fill'),R.fill.toFixed(0)+' m³')+kv(L('الصافي','Net'),(R.cut-R.fill).toFixed(0)+' m³')+kv(L('زمن الحساب','Calc'),R.ms.toFixed(0)+' ms')}
+let pend=false,saveT=null;
+function refresh(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;compute();if(viewMode!=='3d')drawPlan();if(viewMode!=='plan')draw3D();drawXS();drawLS();drawRes();statusbar();
+ clearTimeout(saveT);saveT=setTimeout(()=>{try{const o=Object.assign({},S);o.pts=S.pts.map(p=>({x:p.x,y:p.y,z:p.z}));localStorage.setItem('infrapilot2',JSON.stringify(o))}catch(e){}},400)})}
+// ---------- UI chrome
+(function(){const s=document.createElement('style');s.textContent='#dhint{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:8;background:#0b2540;color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;box-shadow:0 4px 18px #0006;display:none;align-items:center;gap:10px;max-width:92%;flex-wrap:wrap;justify-content:center}#dhint b{color:#ffd400}#dhint button{border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:bold}#cta{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:7;background:#ffb703;color:#0b2540;border:0;border-radius:24px;padding:12px 26px;font-size:16px;font-weight:bold;box-shadow:0 4px 18px #0005;cursor:pointer;display:none;animation:pu 1.4s infinite}@keyframes pu{50%{transform:translateX(-50%) scale(1.06)}}.rb.pulse{animation:rp 1.2s infinite;outline:2px solid #ffb703}@keyframes rp{50%{background:#ffe9a8}}';document.head.appendChild(s)})();
+const HINTS={erase:['الممحاة: اضغط على نقطة أو خط أو غرفة لحذفها (Ctrl+Z تراجع، Esc خروج)','Eraser: click a point, line or chamber to delete it (Ctrl+Z undo, Esc exit)'],road:['ارسم الطريق: اضغط على الأرض لوضع النقط','Draw road: click on the ground to place points'],line:['خط: اضغط نقطتين','Line: click two points'],poly:['بوليلاين: اضغط نقط','Polyline: click points'],arc:['قوس: 3 نقط (بداية، وسط، نهاية)','Arc: 3 points (start, mid, end)'],sketch:['رسم حر: اسحب بالماوس','Sketch: drag with the mouse'],measure:['قياس: اضغط نقطتين','Measure: click two points'],widen:['توسعة: اضغط بداية ونهاية على جانب الطريق','Widening: click start and end beside the road'],zone:['منطقة ميل: اضغط بداية ونهاية على جانب الطريق','Batter zone: click start and end beside the road'],addv:['إضافة رأس: اضغط على الطريق','Add vertex: click on the road'],side:['طريق فرعي: اضغط أول نقطة على الطريق الرئيسي ثم باقي النقط','Side road: click the first point ON the main road, then the rest'],rb:['دوار: اضغط المركز ثم اضغط لتحديد نصف القطر','Roundabout: click the centre, then click to set the radius'],util:['خدمات: اضغط نقاط الخط، نقر مزدوج للإنهاء','Services: click line points, double-click to finish'],dnode:['الصرف: اضغط لوضع غرف التفتيش، الماسورة تتوصل تلقائي','Drainage: click to place chambers, pipes connect automatically']};
+function hints(){let h=$('dhint'),cta=$('cta');const vs=$('views');
+ if(!h){h=document.createElement('div');h.id='dhint';vs.appendChild(h);cta=document.createElement('button');cta.id='cta';cta.onclick=openRoadDialog;vs.appendChild(cta)}
+ if(tool!=='select'){const n=dr?dr.pts.length:0,t=HINTS[tool];h.style.display='flex';
+  h.innerHTML=`<span>${L(t[0],t[1])}${tool==='road'?` — <b>${n}</b> ${L('نقطة','pts')}`:''}</span><span>${L('نقر مزدوج أو Enter للإنهاء · Backspace يمسح آخر نقطة · Esc إلغاء','Double-click or Enter to finish · Backspace undoes last point · Esc cancels')}</span><button style="background:#2a9d8f;color:#fff" id="hfin">${L('إنهاء','Finish')}</button><button style="background:#e76f51;color:#fff" id="hcan">${L('إلغاء','Cancel')}</button>`;
+  $('hfin').onclick=()=>finishDraw();$('hcan').onclick=()=>{dr=null;setTool('select')}}else h.style.display='none';
+ const drawn=localStorage.getItem('ip_drawn');cta.style.display=(tool==='select'&&!drawn)?'block':'none';cta.textContent=L('✎ ارسم طريقك الأول','✎ Draw your first road');
+ const rb=document.querySelector('.rb[data-id=roads]');if(rb)rb.classList.toggle('pulse',!drawn&&tool==='select')}
+
+let tool='select',zoneType='none';
+function ic(k,c){const s='stroke="'+c+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"';const P={
+ road:`<path ${s} d="M6 28 L12 6 M26 28 L20 6"/><path ${s} stroke-dasharray="2 3" d="M16 28 L16 6"/>`,layers:`<path ${s} d="M16 5 L28 11 L16 17 L4 11 Z M4 17 L16 23 L28 17"/>`,
+ grid:`<path ${s} d="M5 5 H27 V27 H5 Z M5 13 H27 M5 20 H27 M13 5 V27 M20 5 V27"/>`,exp:`<path ${s} d="M16 5 V19 M10 13 L16 19 L22 13 M6 24 H26"/>`,meas:`<path ${s} d="M5 22 L22 5 L27 10 L10 27 Z M10 17 L13 20 M14 13 L17 16"/>`,
+ cube:`<path ${s} d="M16 4 L27 10 V22 L16 28 L5 22 V10 Z M16 16 V28 M5 10 L16 16 L27 10"/>`,poly:`<path ${s} d="M5 24 L12 8 L20 20 L27 6"/>`,area:`<path ${s} d="M6 10 L20 5 L27 18 L12 27 Z"/>`,
+ pipe:`<path ${s} d="M4 12 H22 V22 H28 M4 12 V20"/>`,lamp:`<path ${s} d="M16 4 V26 M10 26 H22 M16 6 H24"/>`,pts:`<circle cx="9" cy="22" r="3" ${s}/><circle cx="16" cy="10" r="3" ${s}/><circle cx="24" cy="20" r="3" ${s}/>`,
+ car:`<path ${s} d="M5 20 L8 12 H24 L27 20 Z M9 24 H11 M21 24 H23"/>`,bridge:`<path ${s} d="M3 20 H29 M6 20 Q16 4 26 20 M10 20 V24 M22 20 V24"/>`,sign:`<path ${s} d="M16 6 L26 16 L16 26 L6 16 Z"/>`,
+ txt:`<path ${s} d="M7 8 H25 M16 8 V26"/>`,tbl:`<path ${s} d="M5 7 H27 V25 H5 Z M5 13 H27 M12 7 V25"/>`,ground:`<path ${s} d="M3 22 Q10 8 16 18 T29 14"/>`,warn:`<path ${s} d="M16 5 L28 26 H4 Z M16 13 V19"/>`,align:`<path ${s} d="M6 6 V26 M10 10 H26 M10 16 H20 M10 22 H24"/>`};
+ return `<svg viewBox="0 0 32 32">${P[k]||P.cube}</svg>`}
+const RB=[
+ {g:['MODEL','النموذج'],it:[{id:'layers',a:'الطبقات',e:'Layers',i:'layers',c:'#1677ff',soon:1},{id:'levels',a:'المناسيب',e:'Levels',i:'grid',c:'#1677ff',soon:1},{id:'export',a:'تصدير',e:'Export',i:'exp',c:'#e76f51',act:()=>exportCSV()}]},
+ {g:['PRESENTATION','العرض'],it:[{id:'render',a:'استوديو العرض',e:'Render Studio',i:'cube',c:'#555',soon:1},{id:'measure',a:'قياس',e:'Measure',i:'meas',c:'#f59e0b',act:()=>setTool('measure')},{id:'align',a:'محاذاة',e:'Align',i:'align',c:'#2a9d8f',soon:1},{id:'annot',a:'تعليقات',e:'Annotate',i:'txt',c:'#1677ff',soon:1},{id:'sched',a:'الجداول',e:'Schedules',i:'tbl',c:'#f59e0b',act:()=>openSchedules()}]},
+ {g:['CIVIL','المدني'],it:[{id:'roads',a:'الطرق',e:'Roads',i:'road',c:'#333',beta:1,fly:'roads'},{id:'paths',a:'مسارات',e:'Paths',i:'road',c:'#e76f51',soon:1,beta:1},{id:'strings',a:'خطوط',e:'Strings',i:'poly',c:'#888',soon:1,beta:1},{id:'areas',a:'مساحات',e:'Areas',i:'area',c:'#6a994e',soon:1},{id:'bld',a:'مباني',e:'Buildings',i:'cube',c:'#1677ff',soon:1},{id:'park',a:'مواقف',e:'Parking',i:'grid',c:'#334',soon:1},{id:'veh',a:'تتبع المركبات',e:'Vehicle tracking',i:'car',c:'#334',soon:1},{id:'aln',a:'المحاور',e:'Alignments',i:'pts',c:'#2a9d8f',act:()=>setTool('select')},{id:'brg',a:'كباري',e:'Bridges',i:'bridge',c:'#aaa',soon:1}]},
+ {g:['NETWORKS','الشبكات'],it:[{id:'drn',a:'الصرف',e:'Drainage',i:'pipe',c:'#2a9d8f',beta:1,fly:'drain'},{id:'srv',a:'خدمات',e:'Services',i:'pipe',c:'#1677ff',fly:'util'},{id:'chm',a:'غرفة تفتيش',e:'Chamber',i:'cube',c:'#777',soon:1},{id:'hw',a:'حائط رأسي',e:'Headwall',i:'bridge',c:'#777',soon:1}]},
+ {g:['FURNITURE','التجهيزات'],it:[{id:'lt',a:'إنارة',e:'Lights',i:'lamp',c:'#1677ff',soon:1},{id:'el',a:'كهرباء',e:'Elec Utils',i:'lamp',c:'#e76f51',soon:1},{id:'sg',a:'لافتات',e:'Signs',i:'sign',c:'#f59e0b',soon:1},{id:'pr',a:'عناصر',e:'Props',i:'cube',c:'#2a9d8f',soon:1}]},
+ {g:['EARTHWORKS','أعمال ترابية'],it:[{id:'cf',a:'حفر وردم',e:'Cut & Fill',i:'ground',c:'#e76f51',act:()=>openSchedules()},{id:'imp',a:'استيراد سطح',e:'Import Surface',i:'ground',c:'#888',soon:1},{id:'ep',a:'تعديل النقاط',e:'Edit points',i:'pts',c:'#1677ff',act:()=>setTool('select')},{id:'gm',a:'نموذج الأرض',e:'Ground Model',i:'ground',c:'#6a994e',act:()=>openStart()}]},
+ {g:['REVIEW','المراجعة'],it:[{id:'clash',a:'التعارضات',e:'Clashes',i:'warn',c:'#b33',act:()=>openClashes()}]}];
+const FLY={roads:[
+ {a:'رسم طريق مفرد',e:'Draw Single Carriageway',da:'اضبط المقطع ثم ارسم طريقًا باتجاهين',de:'Configure and draw a two-way road',k:'RD',act:()=>openRoadDialog()},
+ {a:'رسم طريق مزدوج',e:'Draw Dual Carriageway',da:'طريق مزدوج بجزيرة وسطية، العرض = كل اتجاه',de:'Dual carriageway with a median; width = each side',k:'DC',act:()=>openRoadDialog(3)},
+ {a:'طريق فرعي / تقاطع T',e:'Side Road / T-Junction',da:'ابدأ من على الطريق الرئيسي، مع كيرف حر عند الفم',de:'Start on the main road; kerb returns at the mouth',k:'SJ',act:()=>setTool('side')},
+ {a:'إضافة دوار',e:'Add Roundabout',da:'اضغط المركز ثم حدد نصف القطر',de:'Click centre, then set radius',k:'RB',act:()=>setTool('rb')},
+ {a:'توسعة الطريق',e:'Channel Widening',da:'اضغط البداية ثم النهاية (يمين أو يسار)',de:'Click start, then end (left or right)',act:()=>setTool('widen')},
+ {a:'ميل جانبي خاص (1:n)',e:'Batter interface (1:n)',da:'اضغط البداية والنهاية، النسبة من اللوحة',de:'Click start and end, ratio from the panel',act:()=>{zoneType='none';setTool('zone')}},
+ {a:'بنش جانبي 2 م',e:'Bench (2 m)',da:'منطقة ميل مع بنش',de:'Batter zone with a bench',act:()=>{zoneType='bench';setTool('zone')}},
+ {a:'خندق V (حفر)',e:'V-ditch (cut)',da:'خندق عند حافة الحفر',de:'Ditch at the cut edge',act:()=>{zoneType='vditch';setTool('zone')}},
+ {a:'حائط سندي',e:'Retaining wall',da:'حائط بدل الميل، حد أقصى 3 م',de:'Wall instead of slope, 3 m max',act:()=>{zoneType='wall';setTool('zone')}},
+ {a:'تدرج الميل العرضي',e:'Super Elevation',da:'غيّر الميل العرضي محليًا',de:'Change crossfall locally',act:()=>{S.sups=S.sups||[];const t=Math.round(R.total);S.sups.push({dir:'R',s1:Math.round(t*.3),s2:Math.round(t*.6),e:6,taper:Math.max(5,Math.round(t*.08))});hist();build();refresh();toast(L('اتضاف تدرج ميل عرضي، عدّله من اللوحة','Super-elevation added, edit it in the side panel'))}},
+ {a:'مطبات',e:'Speed Bumps',da:'مفرد/مزدوج يمين/يسار',de:'Single/double, left/right/both',soon:1},
+ {a:'رصف الطريق',e:'Road Surfacing',da:'طبقات الرصف',de:'Pavement layers',soon:1}]};
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:#0b2540;color:#fff;padding:8px 16px;border-radius:20px;z-index:200;font-size:13px';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+let DRV=null;
+function driveStart(){if(DRV){driveStop();return}if(!R||!R.smp||R.smp.length<2){toast(L('ارسم طريق الأول','Draw a road first'));return}
+ DRV={s:0};const b=$('driv');if(b)b.classList.add('a');toast(L('وضع القيادة: Esc أو اضغط على 3D للخروج','Drive mode: Esc or click the 3D view to exit'));
+ const stp=()=>{if(!DRV)return;DRV.s+=0.35;if(DRV.s>=R.total){driveStop();return}
+  const i1=clamp(Math.round(DRV.s/STEP),0,R.smp.length-1),i2=clamp(Math.round(Math.min(DRV.s+18,R.total)/STEP),0,R.smp.length-1);
+  const a=R.smp[i1],bb=R.smp[i2];C.tx=bb.x;C.ty=bb.y;C.tz=(bb.z-ZR)*S.exag+2.2*S.exag;C.dist=18;C.az=Math.atan2(bb.y-a.y,bb.x-a.x)+Math.PI;C.el=0.12;refresh();requestAnimationFrame(stp)};
+ const quit=e=>{if(!e||e.type==='pointerdown'||e.key==='Escape')driveStop()};
+ c3.addEventListener('pointerdown',quit,{once:true});addEventListener('keydown',quit,{once:true});requestAnimationFrame(stp)}
+function driveStop(){if(!DRV)return;DRV=null;const b=$('driv');if(b)b.classList.remove('a');camReset();refresh()}
+function chrome(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ $('top').innerHTML=`<svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#ffb703" stroke-width="3"/><path d="M20 6 L27 30 L20 25 L13 30 Z" fill="#ffb703"/></svg><h1>${L('منصة InfraPilot','InfraPilot Platform')}</h1>
+ <button class="tb" id="bproj">${L('مشروع جديد','New project')}</button><span class="beta">${L('نسخة تجريبية','Prototype')} v0.21</span><span class="sp"></span>
+ <button class="tb ${viewMode==='3d'?'on':''}" data-v="3d">${L('لوحة 3D','3D canvas')}</button><button class="tb ${viewMode==='split'?'on':''}" data-v="split">${L('مقسوم','Split')}</button><button class="tb ${viewMode==='plan'?'on':''}" data-v="plan">${L('مسقط 2D','Plan 2D')}</button>
+ <button class="tb" id="bsheet">${L('لوحة الطباعة (قريبًا)','Sheet (soon)')}</button><button class="tb" id="blim">${L('الحدود','Limits')}</button><button class="tb" id="blang">${lang==='ar'?'EN':'العربية'}</button><button class="tb" id="bside">☰</button>`;
+ $('top').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+ $('bproj').onclick=openStart;$('blim').onclick=openLimits;$('bsheet').onclick=()=>toast(L('لوحة الطباعة قريبًا','Sheet canvas coming soon'));
+ $('blang').onclick=()=>{lang=lang==='ar'?'en':'ar';chrome();build();refresh()};$('bside').onclick=()=>{$('side').classList.toggle('show');if(innerWidth>=900)$('side').style.display=$('side').style.display==='none'?'flex':'none'};
+ let h='';for(const g of RB){h+=`<div class="grp"><div class="gl">${lang==='ar'?g.g[1]:g.g[0]}</div><div class="gb">`;for(const it of g.it)h+=`<button class="rb ${it.soon?'soon':''} ${it.id==='roads'&&(tool==='road'||tool==='widen'||tool==='zone'||tool==='rb'||tool==='side')?'on':''}" data-id="${it.id}">${it.beta?'<span class="bt">BETA</span>':''}${ic(it.i,it.c)}<span>${lang==='ar'?it.a:it.e}</span></button>`;h+='</div></div>'}
+ $('ribbon').innerHTML=h;
+ $('ribbon').querySelectorAll('.rb').forEach(b=>b.onclick=e=>{const it=RB.flatMap(g=>g.it).find(x=>x.id===b.dataset.id);closeFly();
+  if(it.fly){const r=b.getBoundingClientRect(),f=$('fly');f.innerHTML=FLY[it.fly].map((x,i)=>`<div class="fi ${x.soon?'soon':''}" data-i="${i}"><div><b>${lang==='ar'?x.a:x.e}${x.k?' <span class="pill">'+x.k+'</span>':''}${x.soon?' <span class="pill">'+L('قريبًا','soon')+'</span>':''}</b><small>${lang==='ar'?x.da:x.de}</small></div></div>`).join('');
+   f.style.display='block';f.style.top=(r.bottom+4)+'px';f.style.left=Math.max(4,Math.min(innerWidth-320,lang==='ar'?r.right-300:r.left))+'px';
+   f.querySelectorAll('.fi').forEach(fi=>fi.onclick=ev=>{const x=FLY[it.fly][+fi.dataset.i];closeFly();if(x.soon)toast(L('قريبًا','Coming soon'));else x.act()});e.stopPropagation()}
+  else if(it.soon)toast(L('قريبًا: ','Coming soon: ')+(lang==='ar'?it.a:it.e));else it.act()});
+ const T=[['select','تحديد/نقل','Select/Move'],['sketch','رسم حر','Sketch'],['line','خط','Line'],['poly','بوليلاين','Polyline'],['arc','قوس','Arc']];
+ $('dbar').innerHTML=T.map(t=>`<button class="dt ${tool===t[0]?'on':''}" data-t="${t[0]}">${L(t[1],t[2])}</button>`).join('')+`<span style="margin:0 6px">${L('المسافة','Distance')}</span><input id="dist" value="0.000" inputmode="decimal"> m
+ <button class="dt soon" data-s="1">${L('إزاحة','Offset')}</button><button class="dt soon" data-s="1">${L('تمديد','Extend')}</button><button class="dt ${tool==='addv'?'on':''}" data-t="addv">${L('إضافة رأس','Add vertex')}</button>
+ <span id="itemcnt" style="margin:0 8px">${S.sketch.length?S.sketch.length+L(' عنصر',' items'):L('لا عناصر','No items')}</span><button class="dt" id="beye">${opt.showSketch?'👁':'⊘'}</button><button class="dt" id="bdel">🗑</button><button class="dt" id="bx">✕</button>`;
+ $('dbar').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));$('dbar').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>toast(L('قريبًا','Coming soon')));
+ $('beye').onclick=()=>{opt.showSketch=!opt.showSketch;chrome();refresh()};$('bdel').onclick=()=>{S.sketch.pop();hist();chrome();refresh()};$('bx').onclick=()=>setTool('select');
+ $('dist').onkeydown=e=>{if(e.key==='Enter'&&dr&&dr.pts.length&&hover){const l=dr.pts[dr.pts.length-1],v=parseFloat($('dist').value);if(v>0){const dx=hover.x-l[0],dy=hover.y-l[1],dl=Math.hypot(dx,dy)||1;toolClick({x:l[0]+dx/dl*v,y:l[1]+dy/dl*v},false,true)}}e.stopPropagation()};
+ $('left').innerHTML=`<button id="bundo" title="Ctrl+Z">↶</button><button id="bredo" title="Ctrl+Y">↷</button><hr style="width:26px;border:0;border-top:1px solid #dde"><button id="bpen" title="${L('رسم طريق (R)','Draw road (R)')}" style="background:#ffb703">✎</button><button class="${tool==='select'?'on':''}" id="bmove" title="${L('تحديد/نقل','Select/Move')}">✥</button><button class="${tool==='erase'?'on':''}" id="berase" title="${L('ممحاة: اضغط على عنصر لحذفه (E)','Eraser: click an item to delete (E)')}">⌫</button><button id="bcopy" title="${L('نسخ (قريبًا)','Copy (soon)')}" style="opacity:.4">⧉</button>`;
+ $('bundo').onclick=undo;$('bredo').onclick=redo;$('bmove').onclick=()=>setTool('select');$('berase').onclick=()=>setTool(tool==='erase'?'select':'erase');$('bpen').onclick=openRoadDialog;$('bcopy').onclick=()=>toast(L('قريبًا','Coming soon'));updUndo();
+ $('cube').innerHTML=['top|علوي|Top','iso|ISO|ISO','front|أمامي|Front','side|جانبي|Side','fit|ملاءمة|Fit'].map(s=>{const p=s.split('|');return`<button data-k="${p[0]}">${L(p[1],p[2])}</button>`}).join('');
+ $('cube').querySelectorAll('button').forEach(b=>b.onclick=()=>{camReset(b.dataset.k==='fit'?'iso':b.dataset.k);refresh()});
+ $('e3d').innerHTML=`Z×<input type="range" id="ex" min="1" max="10" step="0.5" value="${S.exag}" style="width:70px"><b id="exv">${S.exag}</b>
+ <select id="mode"><option value="imagery">${L('تظليل شبيه بالصور','Imagery-style')}</option><option value="topo">${L('ألوان ارتفاعات','Hypsometric')}</option><option value="grid">${L('شبكة','Grid')}</option></select>
+ <label><input type="checkbox" id="cont" ${opt.contours?'checked':''}> ${L('كنتور','Contours')}</label> <button class="b" id="driv">${L('▶ قيادة','▶ Drive')}</button>`;
+ $('mode').value=opt.mode;$('ex').oninput=e=>{S.exag=+e.target.value;$('exv').textContent=S.exag;refresh()};$('mode').onchange=e=>{opt.mode=e.target.value;refresh()};$('cont').onchange=e=>{opt.contours=e.target.checked;refresh()};$('driv').onclick=driveStart;
+ $('bm').textContent=lvlMode?'↕':'✋';$('bm').className=lvlMode?'on':'';
+ $('xst').textContent=L('قطاع عرضي','Cross-section');$('lst').textContent=L('قطاع طولي: اسحب الدوائر للمنسوب والأشرطة للمحطات','Long section: drag circles for level, bars for stations');$('qt').textContent=L('الكميات','Quantities');
+ $('h_road').textContent=L('الطريق','Road');$('h_pts').textContent=L('النقاط','Points');$('h_w').textContent=L('التوسعات / الجيوب','Widenings / lay-bys');$('h_z').textContent=L('مناطق الميل','Batter zones');
+ $('hintbox').textContent=L('اسحب النقاط. اضغط نقطة ثم اسحب الدائرة الصفراء ↕ للمنسوب. في 3D: سحب = تدوير، Shift أو كليك يمين = تحريك، عجلة = تقريب. Esc يلغي، Enter/نقر مزدوج ينهي الرسم.','Drag points. Select a point and drag the yellow ↕ circle for level. 3D: drag=orbit, Shift/right-drag=pan, wheel=zoom. Esc cancels, Enter/double-click finishes.');
+ $('legend').textContent=L('الأرض الطبيعية سطح افتراضي مولّد بمعادلة، مش بيانات مسح ولا صور أقمار صناعية. النموذج مبسّط وغير مخصص للتصميم النهائي أو الكميات التعاقدية.','Ground is a synthetic formula surface, not survey data or satellite imagery. Simplified model, not for final design or contract quantities.');
+ $('rowbtn').innerHTML=`<button class="b a" id="addp">${L('+ نقطة','+ Point')}</button><button class="b" id="exp">${L('تصدير CSV','Export CSV')}</button>`;
+ $('addp').onclick=()=>{const l=S.pts[S.pts.length-1],p=S.pts[S.pts.length-2]||l;const dx=l.x-p.x,dy=l.y-p.y,dl=Math.hypot(dx,dy)||1,nx=clamp(l.x+dx/dl*W*0.1,0,W),ny=clamp(l.y+dy/dl*W*0.1,0,H);S.pts.push({x:Math.round(nx),y:Math.round(ny),z:l.z});S.sel=S.pts.length-1;hist();build();refresh()};
+ $('exp').onclick=exportCSV;
+ $('addw').onclick=()=>{S.widen.push({side:'L',s1:Math.round(R.total*.1),s2:Math.round(R.total*.2),extra:3,taper:5});hist();build();refresh()};
+ $('addz').onclick=()=>{S.zones.push({side:'R',s1:Math.round(R.total*.6),s2:Math.round(R.total*.8),n:2,type:'bench',taper:0});hist();build();refresh()};
+hints();statusbar()}
+function closeFly(){$('fly').style.display='none'}document.addEventListener('click',e=>{if(!e.target.closest('#fly')&&!e.target.closest('.rb'))closeFly()});
+function setTool(t){if(dr&&dr.tool==='road'){}dr=null;tool=t;measure=null;if(t==='zone'||t==='widen')pend2=null;chrome();refresh();
+ if(t!=='select')toast({road:L('اضغط نقاط الطريق، نقر مزدوج أو Enter للإنهاء','Click road points, double-click/Enter to finish'),line:L('اضغط نقطتين','Click two points'),poly:L('اضغط نقاط، نقر مزدوج للإنهاء','Click points, double-click to finish'),arc:L('3 نقاط: بداية، وسط، نهاية','3 points: start, mid, end'),sketch:L('اسحب للرسم الحر','Drag to sketch'),measure:L('اضغط نقطتين للقياس','Click two points'),widen:L('اضغط بداية ونهاية التوسعة على جانب الطريق','Click start and end beside the road'),zone:L('اضغط بداية ونهاية المنطقة على جانب الطريق','Click start and end beside the road'),addv:L('اضغط على الطريق لإضافة رأس','Click the road to add a vertex')}[t]||'')}
+let pend2=null;
+// ---------- panel
+function fld(parent,label,o,k,min,max,step){const r=document.createElement('div');r.className='row';r.innerHTML=`<label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}"><input type="number" min="${min}" max="${max}" step="${step}">`;
+ const[a,b]=r.querySelectorAll('input');a.value=b.value=o[k];const up=v=>{v=parseFloat(v);if(isNaN(v))return;o[k]=v;a.value=b.value=v;refresh()};a.oninput=()=>up(a.value);b.oninput=()=>{up(b.value)};a.onchange=b.onchange=()=>hist();parent.appendChild(r)}
+function sel(parent,label,o,k,opts){const r=document.createElement('div');r.className='row';r.innerHTML=`<label>${label}</label><select>${opts.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>`;const s=r.querySelector('select');s.value=o[k];s.onchange=()=>{o[k]=s.value;hist();refresh()};parent.appendChild(r)}
+function build(){const g=$('g');g.innerHTML='';fld(g,L('عرض الطريق (م)','Width (m)'),S,'width',3,20,0.5);fld(g,L('الميل الجانبي 1:n','Batter 1:n'),S,'n',0.5,6,0.25);fld(g,L('ميل عرضي %','Crossfall %'),S,'xf',0,5,0.5);
+ const pl=$('pl');pl.innerHTML='';S.pts.forEach((p,i)=>{const it=document.createElement('div');it.className='item';it.innerHTML=`<b>${L('نقطة','Point')} ${i+1}</b> `;it.onclick=()=>{S.sel=i;refresh()};
+  fld(it,'E',p,'x',0,W,1);fld(it,'N',p,'y',0,H,1);fld(it,L('المنسوب','Level'),p,'z',-200,1000,0.05);
+  if(S.pts.length>2){const b=document.createElement('button');b.className='b d';b.textContent=L('حذف','Delete');b.onclick=()=>{S.pts.splice(i,1);S.sel=0;hist();build();refresh()};it.appendChild(b)}pl.appendChild(it)});
+ const tot=Math.max(10,Math.round(R?R.total:W)),sides=[['L',L('يسار','Left')],['R',L('يمين','Right')],['B',L('الاتنين','Both')]];
+ const wl=$('wl');wl.innerHTML='';S.widen.forEach((w,i)=>{const it=document.createElement('div');it.className='item';sel(it,L('الجهة','Side'),w,'side',sides);fld(it,L('من محطة','From CH'),w,'s1',0,tot,1);fld(it,L('إلى محطة','To CH'),w,'s2',0,tot,1);fld(it,L('زيادة العرض','Extra'),w,'extra',0,10,0.5);fld(it,L('تدرج (0=جيب)','Taper (0=lay-by)'),w,'taper',0,30,1);
+  const b=document.createElement('button');b.className='b d';b.textContent=L('حذف','Delete');b.onclick=()=>{S.widen.splice(i,1);hist();build();refresh()};it.appendChild(b);wl.appendChild(it)});
+ const zl=$('zl');zl.innerHTML='';S.zones.forEach((z,i)=>{const it=document.createElement('div');it.className='item';sel(it,L('الجهة','Side'),z,'side',sides);fld(it,L('من محطة','From CH'),z,'s1',0,tot,1);fld(it,L('إلى محطة','To CH'),z,'s2',0,tot,1);fld(it,L('الميل 1:n','Ratio 1:n'),z,'n',0.25,6,0.25);fld(it,L('تدرج (م)','Taper (m)'),z,'taper',0,30,1);
+  sel(it,L('النوع','Type'),z,'type',[['none',L('ميل فقط','Slope')],['bench',L('بنش 2 م','Bench 2 m')],['vditch',L('خندق V (حفر)','V-ditch (cut)')],['wall',L('حائط سندي','Wall')]]);
+  const b=document.createElement('button');b.className='b d';b.textContent=L('حذف','Delete');b.onclick=()=>{S.zones.splice(i,1);hist();build();refresh()};it.appendChild(b);zl.appendChild(it)})}
+// ---------- status bar
+let cursor=null,statMsg='';
+function statusbar(){const p=cursor,cl=S.real?Math.cos(S.real.lat*Math.PI/180):1,E=p?(S.real?(S.real.cx+(p.x-W/2)/cl).toFixed(2):(716000+S.zone.x0+p.x).toFixed(2)):'-',N=p?(S.real?(S.real.cy+(p.y-H/2)/cl).toFixed(2):(735000+S.zone.y0+p.y).toFixed(2)):'-',lv=p?ground(p.x,p.y).toFixed(3):'-';
+ let seg='';if(dr&&dr.pts.length&&hover){const l=dr.pts[dr.pts.length-1],sg=Math.hypot(hover.x-l[0],hover.y-l[1]);let ch=sg;for(let i=1;i<dr.pts.length;i++)ch+=Math.hypot(dr.pts[i][0]-dr.pts[i-1][0],dr.pts[i][1]-dr.pts[i-1][1]);seg=`<span class="mono">${L('مقطع','Segment')} ${sg.toFixed(3)} m ${L('محطة','Chainage')} ${ch.toFixed(3)}</span><i style="color:#667">${L('اكتب رقمًا في خانة المسافة لضبط الطول','Type a number in Distance to set length')}</i>`;const di=$('dist');if(di&&document.activeElement!==di)di.value=sg.toFixed(3)}
+ $('stat').innerHTML=`<b style="color:#1677ff">${L('مشروع تجريبي','Demo project')}</b><span class="mono">E: ${E}</span><span class="mono">N: ${N}</span><span class="mono">${L('منسوب','Level')}: ${lv} m</span><span style="color:#889">${S.real?L('أقمار صناعية '+(S.real.img?'✓':'✗')+' · مناسيب '+(S.real.dem?'✓ حقيقية':'✗ افتراضية')+' (إنترنت)','Imagery '+(S.real.img?'✓':'✗')+' · Terrain '+(S.real.dem?'✓ real':'✗ synthetic')+' (online)'):L('(إحداثيات نسبية افتراضية)','(relative synthetic coords)')}</span>
+ <span>${L('المناسيب','Elevation')}: <select id="elm"><option value="endpoints">${L('الطرفين فقط','Endpoints only')}</option><option value="every">${L('كل نقطة','Every click')}</option></select></span>${seg}<span class="sp"></span>
+ <button class="tb" style="background:#1677ff" id="bsn">${L('الالتقاط','Snaps')} (${[opt.snapV,opt.snapG,opt.snapM].filter(Boolean).length})</button><button class="tb" style="background:#556" id="bsty">${L('الأنماط','Styles')}</button>`;
+ $('elm').value=S.elevMode;$('elm').onchange=e=>{S.elevMode=e.target.value};
+ $('bsn').onclick=e=>{const f=$('fly');f.innerHTML=[['snapV',L('رؤوس/نقاط','Vertices')],['snapG',L('شبكة','Grid')],['snapM',L('منتصف','Midpoint')]].map(s=>`<div class="fi"><label><input type="checkbox" data-o="${s[0]}" ${opt[s[0]]?'checked':''}> ${s[1]}</label></div>`).join('');f.style.display='block';const r=e.target.getBoundingClientRect();f.style.top=(r.top-110)+'px';f.style.left=Math.max(4,r.left-100)+'px';f.style.minWidth='160px';f.querySelectorAll('input').forEach(i=>i.onchange=()=>{opt[i.dataset.o]=i.checked;statusbar()});e.stopPropagation()};
+ $('bsty').onclick=e=>{const f=$('fly');f.innerHTML=`<div class="fi"><label><input type="checkbox" id="stc" ${opt.contours?'checked':''}> ${L('كنتور','Contours')}</label></div><div class="fi"><label><input type="checkbox" id="sts" ${opt.showSketch?'checked':''}> ${L('الرسم الحر','Sketch lines')}</label></div>`;f.style.display='block';const r=e.target.getBoundingClientRect();f.style.top=(r.top-90)+'px';f.style.left=Math.max(4,r.left-100)+'px';f.style.minWidth='160px';$('stc').onchange=e=>{opt.contours=e.target.checked;refresh()};$('sts').onchange=e=>{opt.showSketch=e.target.checked;refresh()};e.stopPropagation()}}
+// ---------- helpers: csv, modals
+function csvText(){let t='\ufeffstation_m,centre_level_m,half_width_L_m,half_width_R_m,toe_L_m,toe_R_m,cut_area_m2,fill_area_m2,median_m,xf_L_pct,xf_R_pct\n';
+ for(const c of R.smp)t+=[c.s,c.z.toFixed(3),c.hwL.toFixed(2),c.hwR.toFixed(2),c.side.L.toe.toFixed(2),c.side.R.toe.toFixed(2),c.ca.toFixed(2),c.fa.toFixed(2),(S.med||0).toFixed(2),c.side.L.xf.toFixed(2),c.side.R.xf.toFixed(2)].join(',')+'\n';
+ t+=`TOTAL,,,,,,cut_m3=${R.cut.toFixed(1)},fill_m3=${R.fill.toFixed(1)}\n`;return t}
+function alignCSV(){let t='\ufefftype,chainage_m,E_m,N_m,design_level_m,ground_level_m\n';
+ const st=ptStations();
+ S.pts.forEach((p,i)=>{t+=['IP'+(i+1),st[i].toFixed(3),p.x.toFixed(3),p.y.toFixed(3),p.z.toFixed(3),ground(p.x,p.y).toFixed(3)].join(',')+'\n'});
+ for(let s=0;s<=R.total;s+=25){const c=R.smp[clamp(Math.round(s/STEP),0,R.smp.length-1)];t+=['SO',c.s.toFixed(3),c.x.toFixed(3),c.y.toFixed(3),c.z.toFixed(3),ground(c.x,c.y).toFixed(3)].join(',')+'\n'}
+ const lc=R.smp[R.smp.length-1];t+=['END',lc.s.toFixed(3),lc.x.toFixed(3),lc.y.toFixed(3),lc.z.toFixed(3),ground(lc.x,lc.y).toFixed(3)].join(',')+'\n';
+ return t}
+function exportAlign(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([alignCSV()],{type:'text/csv'}));a.download='infrapilot_alignment.csv';a.click()}
+function exportCSV(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText()],{type:'text/csv'}));a.download='infrapilot_sections.csv';a.click()}
+function modal(title,html,noclose){$('mbox').innerHTML=`<div class="mh"><span style="flex:1">${title}</span>${noclose?'':'<button class="b" id="mx">✕</button>'}</div><div class="mb">${html}</div>`;$('modal').style.display='flex';if(!noclose){$('mx').onclick=closeModal}}
+function closeModal(){$('modal').style.display='none'}
+function openSchedules(){let rows='';const step=Math.max(1,Math.round(R.smp.length/18));for(let i=0;i<R.smp.length;i+=step){const c=R.smp[i];rows+=`<tr><td>${c.s.toFixed(0)}</td><td>${c.z.toFixed(2)}</td><td>${c.hwL.toFixed(1)}</td><td>${c.hwR.toFixed(1)}</td><td>${c.ca.toFixed(1)}</td><td>${c.fa.toFixed(1)}</td></tr>`}
+ modal(L('الجداول والكميات','Schedules & quantities'),`<p><b>${L('حفر','Cut')}:</b> ${R.cut.toFixed(0)} m³ &nbsp; <b>${L('ردم','Fill')}:</b> ${R.fill.toFixed(0)} m³ &nbsp; <b>${L('الصافي','Net')}:</b> ${(R.cut-R.fill).toFixed(0)} m³ &nbsp; <b>${L('الطول','Length')}:</b> ${R.total.toFixed(1)} m</p><table class="sc"><tr><th>${L('محطة','CH')}</th><th>${L('منسوب','Level')}</th><th>${L('نصف عرض يسار','Half L')}</th><th>${L('نصف عرض يمين','Half R')}</th><th>${L('مساحة حفر','Cut m²')}</th><th>${L('مساحة ردم','Fill m²')}</th></tr>${rows}</table><p><button class="b a" id="csvb">${L('تصدير CSV كامل','Export full CSV')}</button> <button class="b" id="algb">${L('تقرير المحاور (نقط + توقيع كل 25م)','Alignment report (IPs + setting-out 25m)')}</button></p><p class="foot">${L('الأحجام بطريقة متوسط المساحات المنتهية على أرض افتراضية. غير مقارنة بأي برنامج تصميم.','Average-end-area on a synthetic ground. Not benchmarked against any design package.')}</p>`);$('csvb').onclick=exportCSV;$('algb').onclick=exportAlign}
+function openLimits(){modal(L('حدود النسخة التجريبية','Prototype limits'),lang==='ar'?`<ul style="line-height:1.9"><li>الخريطة والصور الحقيقية (Esri وOpenStreetMap) والمناسيب (AWS Terrain Tiles، دقتها تقريبية بعشرات الأمتار وبتتغير حسب المنطقة) بتتحمّل من الإنترنت. من غير إنترنت أو لو فشل التحميل بترجع الأرض لسطح افتراضي بمعادلة، ومكتوب ده في شريط الحالة. مناسيب الصور السطحية مش مسح أرضي.</li><li>عرض 3D إسقاط برمجي على Canvas وليس WebGL، فبيبقى أبطأ مع المناطق الكبيرة.</li><li>الطريق منحنى Catmull-Rom ماشي على النقاط، مش محور بأقواس وكلوثويدات تصميمية.</li><li>الحجوم بمتوسط المساحات، ومطابقتها مع Civil 3D لم تُختبر.</li><li>استيراد Survey/CAD وIFC وGeoTIFF وPDF: قريبًا. التقاطعات: طرق فرعية T بربط منسوب تلقائي مع حافة الطريق الرئيسي (من غير قوالب التفاف ولا فحص مسارات مركبات).</li><li>الإحداثيات نسبية افتراضية وليست نظام إحداثيات حقيقي.</li><li>مش للتصميم النهائي ولا للكميات التعاقدية.</li></ul>`:`<ul style="line-height:1.9"><li>Real map imagery (Esri, OpenStreetMap) and elevations (AWS Terrain Tiles, coarse, tens of metres accuracy, varies by area) load online. Offline or on failure the ground falls back to a synthetic formula surface, and the status bar says so. Terrain tiles are not a ground survey.</li><li>3D is a software projection on Canvas, not WebGL, so large zones are slower.</li><li>The road is a Catmull-Rom curve through the points, not a design alignment with arcs and clothoids.</li><li>Volumes use average end area; no comparison with Civil 3D has been done.</li><li>Survey/CAD, IFC, GeoTIFF, PDF import: coming soon. Junctions: T side roads with automatic tie level to the main road edge (no turning templates or vehicle-path checks).</li><li>Coordinates are relative and synthetic, not a real CRS.</li><li>Not for final design or contract quantities.</li></ul>`)}
+function openRoadDialog(med){
+ const RPRE=[{w:7,med:0,xf:2.5,kerb:0,n:3,foot:0,a:'طريق ريفي 7 م',e:'Rural road 7 m'},{w:9,med:0,xf:2.5,kerb:0.1,n:2.5,foot:0,a:'طريق رئيسي 9 م',e:'Collector 9 m'},{w:11,med:0,xf:2,kerb:0.15,n:2,foot:2.5,a:'طريق حضري 11 م (بأرصفة مشاة)',e:'Urban 11 m (footways)'},{w:7.5,med:3,xf:2.5,kerb:0.12,n:3,foot:0,a:'مزدوج 2×7.5 م + جزيرة 3 م',e:'Dual 2x7.5 m + 3 m median'},{w:11.25,med:4.5,xf:2.5,kerb:0.12,n:3,foot:0,a:'سريع 2×11.25 م + جزيرة 4.5 م',e:'Freeway 2x11.25 m + 4.5 m median'}];
+ modal(L('إنشاء طريق جديد','Create New Road'),`<div class="row"><label>${L('نوع المقطع','Cross-section')}</label><select id="rp">${RPRE.map((p,i)=>`<option value="${i}"${p.med===(med!==undefined?med:(S.med||0))&&p.w===S.width?' selected':''}>${L(p.a,p.e)}</option>`).join('')}</select></div>
+ <div class="row"><label>${L('العرض (م)','Width (m)')}</label><input id="rw" type="number" value="${S.width}" step="0.5" min="3" max="20"></div>
+ <div class="row"><label>${L('الجزيرة الوسطية (م)، 0=مفرد، ومعها العرض = كل اتجاه','Median (m), 0 = single; with it Width = each carriageway')}</label><input id="rm" type="number" value="${med!==undefined?med:(S.med||0)}" step="0.5" min="0" max="12"></div>
+ <div class="row"><label>${L('الميل العرضي %','Crossfall %')}</label><input id="rx" type="number" value="${S.xf}" step="0.5" min="0" max="5"></div>
+ <div class="row"><label>${L('ارتفاع الرصيف (م)','Kerb height (m)')}</label><input id="rk" type="number" value="${S.kerb}" step="0.01" min="0" max="0.3"></div>
+ <div class="row"><label>${L('الميل الجانبي 1:n','Batter 1:n')}</label><input id="rn" type="number" value="${S.n}" step="0.25" min="0.5" max="6"></div>
+ <div class="row"><label>${L('رصيف مشاة لكل جانب (م)، 0=بدون (رسمي فقط، خارج الكميات)','Footway each side (m), 0=none (visual only, outside quantities)')}</label><input id="rf" type="number" value="${S.foot||0}" step="0.5" min="0" max="4"></div>
+ <div class="row"><label>${L('المناسيب','Elevation')}</label><select id="re"><option value="endpoints">${L('الطرفين فقط (وبينهم استيفاء)','Endpoints only (interpolated)')}</option><option value="every">${L('عند كل نقطة','Every click')}</option></select></div>
+ <p class="foot">${L('بعد "ابدأ الرسم": اضغط نقاط الطريق على اللوحة (3D أو المسقط). نقر مزدوج أو Enter للإنهاء. اكتب رقمًا في خانة المسافة لضبط طول المقطع.','After Start: click road points on either canvas. Double-click or Enter to finish. Type a number in Distance to set segment length.')}</p>
+ <p><button class="b a" id="rgo">${L('ابدأ الرسم','Start drawing')}</button></p>`);
+ $('rp').onchange=e=>{const p=RPRE[+e.target.value];if(!p)return;$('rw').value=p.w;$('rm').value=p.med;$('rx').value=p.xf;$('rk').value=p.kerb;$('rn').value=p.n;$('rf').value=p.foot};$('re').value=S.elevMode;
+ $('rgo').onclick=()=>{S.width=clamp(+$('rw').value||7,3,20);S.xf=clamp(+$('rx').value||0,0,5);S.kerb=clamp(+$('rk').value||0,0,.3);S.n=clamp(+$('rn').value||3,.5,6);S.foot=clamp(+$('rf').value||0,0,4);S.med=clamp(+$('rm').value||0,0,12);S.elevMode=$('re').value;closeModal();build();setTool('road')}}
+// ---------- start dialog
+let zsel={terrain:'hills',x0:400,y0:500,size:400};
+function openStart(){modal(L('ابدأ مشروعًا','Start a project'),`<div class="cards">
+ <div class="cd" id="s_map"><b>${L('خريطة (منطقة افتراضية)','Map (synthetic zone)')}</b><small>${L('اختار منطقة على سطح تجريبي. الصور الحقيقية محتاجة إنترنت.','Pick a zone on a demo surface. Real imagery needs internet.')}</small></div>
+ <div class="cd" id="s_org"><b>${L('نقطة الأصل (شبكة فاضية)','Origin (blank grid)')}</b><small>${L('أرض مستوية عند 0,0، من غير جيورفرنس.','Flat ground at 0,0, not georeferenced.')}</small></div>
+ <div class="cd soon"><b>Survey / CAD <span class="pill">${L('قريبًا','soon')}</span></b></div><div class="cd soon"><b>IFC <span class="pill">${L('قريبًا','soon')}</span></b></div>
+ <div class="cd soon"><b>${L('نموذج الصرف','Drainage model')} <span class="pill">${L('قريبًا','soon')}</span></b></div><div class="cd soon"><b>GeoTIFF <span class="pill">${L('قريبًا','soon')}</span></b></div>
+ <div class="cd soon"><b>PDF <span class="pill">${L('قريبًا','soon')}</span></b></div>${hasSaved?`<div class="cd" id="s_con"><b>${L('كمّل المشروع المحفوظ','Continue saved project')}</b></div>`:''}</div>`);
+ $('s_map').onclick=openZonePicker;$('s_org').onclick=()=>{modal(L('تأكيد نقطة الأصل','Confirm origin'),`<p>${L('المشروع هيبدأ عند 0,0 بدون جيورفرنس. هتقدر تعمل مقاطع وأحجام، لكن مفيش ربط بموقع حقيقي.','The project starts at 0,0 without georeferencing. Sections and volumes work, but there is no real-world location.')}</p><p><button class="b a" id="ok">${L('تأكيد','Confirm')}</button> <button class="b" id="bk">${L('رجوع','Back')}</button></p>`);$('bk').onclick=openStart;$('ok').onclick=()=>newProject('blank',0,0,400)};
+ if($('s_con'))$('s_con').onclick=closeModal}
+function hs(x,y,t){return base(x,y,t)}
+function openZonePickerSyn(){modal(L('اختار المنطقة','Choose zone'),`<canvas id="zc" width="560" height="340" style="width:100%;max-width:560px;border-radius:8px;touch-action:none;background:#dde"></canvas>
+ <div class="row"><label>${L('حجم المنطقة','Zone size')}</label><input type="range" id="zs" min="200" max="1000" step="50" value="${zsel.size}"><b id="zsv"></b></div>
+ <div class="row"><label>${L('نوع الأرض','Terrain')}</label><select id="zt"><option value="hills">${L('تلال','Hills')}</option><option value="slope">${L('منحدر','Slope')}</option><option value="valley">${L('وادي','Valley')}</option><option value="flat">${L('شبه مستوية','Near flat')}</option></select>
+ <button class="b" disabled>${L('أقمار صناعية (يحتاج إنترنت)','Satellite (needs internet)')}</button><button class="b" disabled>${L('شوارع (يحتاج إنترنت)','Streets (needs internet)')}</button></div>
+ <div class="foot mono" id="zro"></div><p><button class="b a" id="zgo">${L('استخدم هذه المنطقة','Use this zone')}</button> <button class="b" id="zbk">${L('رجوع','Back')}</button></p>`);
+ const cv=$('zc'),c=cv.getContext('2d'),WW=1600,HH=1200;$('zt').value=zsel.terrain;
+ const draw=()=>{const k=cv.width/WW,im=c.createImageData(cv.width,cv.height),d=im.data;let mn=1e9,mx=-1e9;const g=[];for(let j=0;j<cv.height;j++)for(let i=0;i<cv.width;i++){const z=hs(i/k,(cv.height-j)/k*1,zsel.terrain);g.push(z);if(z<mn)mn=z;if(z>mx)mx=z}
+  for(let j=0;j<cv.height;j++)for(let i=0;i<cv.width;i++){const z=g[j*cv.width+i],zx=g[j*cv.width+Math.min(i+1,cv.width-1)],zy=g[Math.min(j+1,cv.height-1)*cv.width+i];const sh=clamp(1+((z-zx)*6+(z-zy)*6)*.1,.5,1.5),t=(z-mn)/(mx-mn+1e-6),o=(j*cv.width+i)*4;d[o]=(70+t*120)*sh;d[o+1]=(120+t*70)*sh;d[o+2]=(70+t*40)*sh;d[o+3]=255}
+  c.putImageData(im,0,0);const s=zsel.size*k,x=zsel.x0*k,y=cv.height-(zsel.y0+zsel.size*.75)*k;c.strokeStyle='#ffb703';c.lineWidth=3;c.fillStyle='rgba(255,183,3,.15)';c.fillRect(x,y,s,s*.75);c.strokeRect(x,y,s,s*.75);
+  $('zsv').textContent=zsel.size+' m';$('zro').textContent=`${L('نظام نسبي افتراضي','Relative synthetic grid')} · E0=${zsel.x0} N0=${zsel.y0} · ${zsel.size}×${Math.round(zsel.size*.75)} m`};
+ draw();let dg=false;const mvz=e=>{const r=cv.getBoundingClientRect(),k=WW/r.width;zsel.x0=clamp(Math.round((e.clientX-r.left)*k-zsel.size/2),0,WW-zsel.size);zsel.y0=clamp(Math.round((r.bottom-e.clientY)*k-zsel.size*.375),0,HH-zsel.size*.75);draw()};
+ cv.onpointerdown=e=>{dg=true;cv.setPointerCapture(e.pointerId);mvz(e)};cv.onpointermove=e=>{if(dg)mvz(e)};cv.onpointerup=()=>dg=false;
+ $('zs').oninput=e=>{zsel.size=+e.target.value;zsel.x0=clamp(zsel.x0,0,WW-zsel.size);zsel.y0=clamp(zsel.y0,0,HH-zsel.size*.75);draw()};$('zt').onchange=e=>{zsel.terrain=e.target.value;draw()};
+ $('zbk').onclick=openStart;$('zgo').onclick=()=>newProject(zsel.terrain,zsel.x0,zsel.y0,zsel.size)}
+function newProject(t,x0,y0,size){
+ const steps=[L('إنشاء شبكة الأرض','Generating ground grid'),L('حساب المقاطع والكميات','Computing sections and volumes'),L('أول رسم 3D','First 3D render')];
+ modal(L('جارٍ بناء سطح الأرض','Building terrain surface'),`<div id="tp" style="font-size:14px"></div><div class="bar"><i id="tb"></i></div>`,true);
+ const set=(i,p)=>{$('tp').textContent=steps[i]+'…';$('tb').style.width=p+'%'};
+ set(0,10);setTimeout(()=>{S=defProject(t,x0,y0,size);if(t==='blank'){S.zone.size=size}applyZone();hasSaved=false;set(1,50);
+  setTimeout(()=>{compute();HIST=[];HI=-1;hist();set(2,85);setTimeout(()=>{setView('3d');camReset();fitView();build();refresh();$('tb').style.width='100%';setTimeout(closeModal,250)},30)},30)},30)}
+// ---------- tools
+function wposOf(cv,e){const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;if(cv===c3)return pick3(sx,sy);return{x:clamp((sx-ox)/sc,0,W),y:clamp(H-(sy-oy)/sc,0,H)}}
+function snapTo(p,alt){snapBadge=null;if(!p||alt)return p;const R0=W*0.025;let best=null,bd=R0;
+ if(opt.snapV){const cand=[...S.pts.map(q=>[q.x,q.y]),...(dr?dr.pts:[]),...S.sketch.flatMap(s=>s.pts)];for(const q of cand){const d=Math.hypot(q[0]-p.x,q[1]-p.y);if(d<bd){bd=d;best={x:q[0],y:q[1],k:'V'}}}}
+ if(!best&&opt.snapM){for(const s of S.sketch)for(let i=1;i<s.pts.length;i++){const m=[(s.pts[i][0]+s.pts[i-1][0])/2,(s.pts[i][1]+s.pts[i-1][1])/2],d=Math.hypot(m[0]-p.x,m[1]-p.y);if(d<bd){bd=d;best={x:m[0],y:m[1],k:'M'}}}}
+ if(!best&&opt.snapG){const g=W>=600?20:10,gx=Math.round(p.x/g)*g,gy=Math.round(p.y/g)*g;if(Math.hypot(gx-p.x,gy-p.y)<g*0.3)best={x:gx,y:gy,k:'G'}}
+ if(best){snapBadge=best;return{x:best.x,y:best.y}}return p}
+function nearStation(p){let b=null,bd=1e18;for(let i=0;i<R.smp.length;i++){const c=R.smp[i],d=(c.x-p.x)**2+(c.y-p.y)**2;if(d<bd){bd=d;b=i}}const c=R.smp[b],c2=R.smp[Math.min(b+1,R.smp.length-1)],c1=R.smp[Math.max(b-1,0)];const tx=c2.x-c1.x,ty=c2.y-c1.y,cr=tx*(p.y-c.y)-ty*(p.x-c.x);return{s:c.s,side:cr>0?'L':'R',d:Math.sqrt(bd)}}
+function finishDraw(){if(!dr)return;const t=dr.tool,pts=dr.pts;
+ if(t==='road'){if(pts.length<2){toast(L('محتاج نقطتين على الأقل','Need at least 2 points'));return}
+  const z0=ground(pts[0][0],pts[0][1]),z1=ground(pts[pts.length-1][0],pts[pts.length-1][1]);let tot=0;const cum=[0];for(let i=1;i<pts.length;i++){tot+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);cum.push(tot)}
+  S.pts=pts.map((p,i)=>({x:Math.round(p[0]*10)/10,y:Math.round(p[1]*10)/10,z:+(S.elevMode==='every'?ground(p[0],p[1]):z0+(z1-z0)*cum[i]/(tot||1)).toFixed(2)}));S.sel=0;S.widen=[];S.zones=[];try{localStorage.setItem('ip_drawn','1')}catch(e){}toast(L('تم إنشاء الطريق. اسحب النقط للتعديل.','Road created. Drag points to edit.'))}
+ else if(t==='side'){if(pts.length>=2){const m=nearMain({x:pts[0][0],y:pts[0][1]},{x:pts[1][0],y:pts[1][1]});if(!m||m.d>m.hw+6){toast(L('لازم أول نقطة تكون على الطريق الرئيسي','The first point must be on the main road'))}else{pts[0]=[m.x,m.y];let T=0;for(let i=1;i<pts.length;i++)T+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  const start=m.hw,zE=ground(pts[pts.length-1][0],pts[pts.length-1][1]),eLv=m.ze,z0=T-start>1?(eLv*T-zE*start)/(T-start):eLv;
+  S.sides.push({pts:pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]),width:6,xf:2.5,n:3,rad:8,z0:+z0.toFixed(2),zEnd:null,z0auto:true});toast(L('تم إضافة طريق فرعي مربوط المنسوب بحافة الطريق الرئيسي','Side road added, start level tied to the main road edge'))}}}
+ else if(t==='util'){if(pts.length>=2){const ty=UT[utype];S.util.lines.push({type:utype,pts:pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]),depth:ty.depth,dia:ty.dia});toast(L('تم إضافة الخط','Line added'))}}
+ else if(t==='poly'||t==='line'){if(pts.length>=2)S.sketch.push({pts:pts.slice()})}
+ else if(t==='arc'){if(pts.length>=3)S.sketch.push({pts:arcPts(pts[0],pts[1],pts[2])})}
+ dr=null;if(t==='road'||t==='util'||t==='side')tool='select';hist();build();chrome();refresh()}
+function toolClick(p,dbl,fromDist){if(!p)return;if(tool==='erase'){eraseAt(p);return}
+ if(tool==='dnode'){dnodeClick(p,dbl);return}
+ if(tool==='rb'){rbClick(p);return}
+ if(tool==='road'||tool==='poly'||tool==='line'||tool==='arc'||tool==='util'||tool==='side'){if(!dr)dr={tool,pts:[]};const l=dr.pts[dr.pts.length-1];if(l&&Math.hypot(l[0]-p.x,l[1]-p.y)<0.3){if(dbl)finishDraw();return}
+  dr.pts.push([p.x,p.y]);if(tool==='line'&&dr.pts.length===2||tool==='arc'&&dr.pts.length===3)finishDraw();else if(dbl&&dr)finishDraw()}
+ else if(tool==='measure'){if(!measure||measure.b)measure={a:p};else measure.b=p;if(measure.b)toast(L('المسافة ','Distance ')+Math.hypot(measure.b.x-measure.a.x,measure.b.y-measure.a.y).toFixed(2)+' m')}
+ else if(tool==='widen'||tool==='zone'){const n=nearStation(p);if(!pend2)pend2=n;else{const s1=Math.round(Math.min(n.s,pend2.s)),s2=Math.round(Math.max(n.s,pend2.s));if(s2-s1<3){pend2=null;return}
+  if(tool==='widen')S.widen.push({side:pend2.side,s1,s2,extra:3,taper:Math.round((s2-s1)*.15)});else S.zones.push({side:pend2.side,s1,s2,n:2,type:zoneType,taper:Math.round((s2-s1)*.1)});pend2=null;hist();build();toast(L('تمت الإضافة. عدّل من اللوحة الجانبية.','Added. Edit it in the side panel.'))}}
+ else if(tool==='addv'){let bi=-1,bd=1e18;const P=S.pts;for(let i=1;i<P.length;i++){const ax=P[i-1].x,ay=P[i-1].y,bx=P[i].x,by=P[i].y,t=clamp(((p.x-ax)*(bx-ax)+(p.y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2||1),0,1),d=Math.hypot(ax+t*(bx-ax)-p.x,ay+t*(by-ay)-p.y);if(d<bd){bd=d;bi=i}}
+  if(bi>0){S.pts.splice(bi,0,{x:Math.round(p.x),y:Math.round(p.y),z:+ground(p.x,p.y).toFixed(2)});S.sel=bi;S.widen=S.widen;hist();build()}}
+ chrome();refresh()}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.id!=='dist'||e.target.tagName==='SELECT')return;
+ if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')){e.preventDefault();if(e.shiftKey)redo();else if(dr&&dr.pts.length){dr.pts.pop();if(!dr.pts.length)dr=null;refresh()}else undo()}else if((e.key==='Delete'||(e.key==='Backspace'&&!dr))&&e.target.tagName!=='INPUT'){delSel()}else if((e.key==='e'||e.key==='E')&&!dr&&!e.ctrlKey&&!e.metaKey){setTool(tool==='erase'?'select':'erase')}else if((e.ctrlKey||e.metaKey)&&e.key==='y'){e.preventDefault();redo()}
+ else if((e.key==='r'||e.key==='R')&&!dr&&e.target.tagName!=='INPUT'){openRoadDialog()}
+ else if(e.key==='Escape'){dr=null;measure=null;pend2=null;setTool('select')}else if(e.key==='Enter'&&dr&&e.target.id!=='dist'){finishDraw()}
+ else if(e.key==='Enter'&&tool==='dnode'){S.drain.last=-1;setTool('select')}
+ else if(e.key==='Backspace'&&dr&&e.target.tagName!=='INPUT'){dr.pts.pop();if(!dr.pts.length)dr=null;refresh()}
+ else if((e.key==='ArrowUp'||e.key==='ArrowDown')&&S.pts[S.sel]&&e.target.tagName!=='INPUT'){S.pts[S.sel].z=+(S.pts[S.sel].z+(e.key==='ArrowUp'?.05:-.05)).toFixed(2);build();refresh();clearTimeout(window.__ht);window.__ht=setTimeout(hist,400)}});
+// ---------- pointers (shared)
+function bindCanvas(cv,is3){let st=null;const ptrs=new Map();let pinch=null;
+ const hitPt=(sx,sy)=>{let b=-1,bd=is3?16:20;S.pts.forEach((p,i)=>{let q=is3?p.__q:[X(p.x),Y(p.y)];if(!q)return;const d=Math.hypot(q[0]-sx,q[1]-sy);if(d<bd){bd=d;b=i}});return b};
+ const lvl=(sx,sy)=>{const p=S.pts[S.sel];if(!p)return false;if(is3){const K=c3._K;if(!K)return false;const q1=pj(K,p.x,p.y,p.z+12/S.exag+4);return q1&&Math.hypot(q1[0]-sx,q1[1]-sy)<22}return Math.hypot(X(p.x)-sx,Y(p.y)-40-sy)<26};
+ cv.addEventListener('contextmenu',e=>e.preventDefault());
+ cv.addEventListener('wheel',e=>{e.preventDefault();if(is3){C.dist=clamp(C.dist*(e.deltaY>0?1.1:.9),30,W*5)}else{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,f=e.deltaY>0?.9:1.1,nz=clamp(V.z*f,.5,12),k=nz/V.z;V.px=mx-(mx-V.px-(r.width-W*Math.min(r.width/W,r.height/H))/2)*k-(r.width-W*Math.min(r.width/W,r.height/H))/2;V.py=my-(my-V.py-(r.height-H*Math.min(r.width/W,r.height/H))/2)*k-(r.height-H*Math.min(r.width/W,r.height/H))/2;V.z=nz}refresh()},{passive:false});
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;ptrs.set(e.pointerId,[sx,sy]);
+  if(ptrs.size===2){const a=[...ptrs.values()];pinch={d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),dist:C.dist,z:V.z};st=null;return}
+  const pan=e.button===2||e.shiftKey||e.button===1;st={sx,sy,x0:sx,y0:sy,mode:pan?'pan':null,moved:false,pan};
+  if(!pan&&tool==='select'){if(lvl(sx,sy)){st.mode='lvl';st.z0=S.pts[S.sel].z;let k=is3?(()=>{const p=S.pts[S.sel],K=c3._K,q0=pj(K,p.x,p.y,p.z),q1=pj(K,p.x,p.y,p.z+1);return Math.abs(q0[1]-q1[1])||5})():20;st.k=k}
+   else{const di=hitDN(sx,sy,is3);if(di>=0){S.dsel=di;st.mode='dn';st.i=di;build()}else{const i=hitPt(sx,sy);if(i>=0){S.sel=i;st.mode='pt';st.i=i;build()}}}}
+  else if(!pan&&tool==='sketch'){const p=wposOf(cv,e);if(p){dr={tool:'sketch',pts:[[p.x,p.y]]};st.mode='sk'}}
+  if(!st.mode)st.mode=(tool==='select'||pan)?'cam':'click';refresh()});
+ cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;
+  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[sx,sy]);
+  if(pinch&&ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(is3)C.dist=clamp(pinch.dist*pinch.d/d,30,W*5);else V.z=clamp(pinch.z*d/pinch.d,.5,12);refresh();return}
+  const p=wposOf(cv,e);if(p){cursor=p;hover=(dr||tool==='measure'||pend2)?snapTo(p,e.altKey):(snapBadge=null,p)}
+  if(!st){refresh();return}
+  const dx=sx-st.sx,dy=sy-st.sy;if(Math.hypot(sx-st.x0,sy-st.y0)>4)st.moved=true;
+  if(st.mode==='cam'||st.mode==='click'&&st.moved&&tool!=='sketch'){st.mode='cam';if(st.pan||is3&&false){}
+   if(is3){if(st.pan){const k=C.dist/700;C.tx-=(dx*Math.sin(C.az)-dy*Math.cos(C.az)*0)*k;C.ty+=dx*Math.cos(C.az)*k;C.tx+=-dy*Math.cos(C.az)*k*0;const sa=Math.sin(C.az),ca=Math.cos(C.az);C.tx=clamp(C.tx-(-dx*sa)*0,0,W)}else{C.az-=dx*.008;C.el=clamp(C.el+dy*.006,.08,1.5)}}
+   else{V.px+=dx;V.py+=dy}}
+  else if(st.mode==='pt'&&p){const q=snapTo(p,e.altKey)||p,pt=S.pts[st.i];pt.x=Math.round(q.x*10)/10;pt.y=Math.round(q.y*10)/10;build()}
+  else if(st.mode==='dn'&&p){const q=snapTo(p,e.altKey)||p,nd=S.drain.nodes[st.i];nd.x=Math.round(q.x*10)/10;nd.y=Math.round(q.y*10)/10;build()}
+  else if(st.mode==='lvl'){S.pts[S.sel].z=+clamp(st.z0+(st.y0-sy)/st.k,0,400).toFixed(2);build()}
+  else if(st.mode==='sk'&&p&&dr){const l=dr.pts[dr.pts.length-1];if(Math.hypot(p.x-l[0],p.y-l[1])>W*.004)dr.pts.push([p.x,p.y])}
+  st.sx=sx;st.sy=sy;refresh()});
+ const up=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}if(!st)return;
+  if(st.mode==='click'&&!st.moved){const p=snapTo(wposOf(cv,e),e.altKey);toolClick(p,false)}
+  else if(st.mode==='pt'||st.mode==='lvl'||st.mode==='dn'){hist();build()}
+  else if(st.mode==='sk'&&dr){if(dr.pts.length>1)S.sketch.push({pts:dr.pts});dr=null;hist();chrome()}
+  else if(st.mode==='cam'&&!st.moved&&tool==='select'&&!st.pan){toast(L('للرسم: اضغط "ارسم طريقك" أو الطرق ← رسم طريق مفرد','To draw: press "Draw your first road" or Roads > Draw Single Carriageway'))}
+  st=null;refresh()};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('dblclick',e=>{if(tool==='dnode'){S.drain.last=-1;setTool('select');return}if(dr&&(tool==='road'||tool==='poly'||tool==='util'||tool==='side'))finishDraw()});
+ cv.addEventListener('pointerleave',()=>{if(!st){cursor=null;hover=null;refresh()}})}
+bindCanvas(c3,true);bindCanvas(plan,false);
+// plan view buttons
+$('bz1').onclick=()=>{V.z=clamp(V.z*1.3,.5,12);refresh()};$('bz2').onclick=()=>{V.z=clamp(V.z/1.3,.5,12);refresh()};$('bf').onclick=()=>{fitView();refresh()};
+$('bm').onclick=()=>{lvlMode=!lvlMode;chrome();refresh()};
+$('stn').oninput=e=>{S.st=+e.target.value;refresh()};
+addEventListener('resize',()=>{if(viewMode!=='3d')fitView();refresh()});
+// ---------- real map (online): Esri World Imagery / OpenStreetMap tiles, AWS Terrarium elevation
+const RM=6378137,PI=Math.PI,ORG=PI*RM;
+const m2ll=(x,y)=>[(x/RM)*180/PI,(2*Math.atan(Math.exp(y/RM))-PI/2)*180/PI];
+const ll2m=(lon,lat)=>[RM*lon*PI/180,RM*Math.log(Math.tan(PI/4+lat*PI/360))];
+const tileX=(x,z)=>(x+ORG)/(2*ORG)*2**z,tileY=(y,z)=>(ORG-y)/(2*ORG)*2**z;
+const TURL={sat:(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
+ osm:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+ dem:(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`};
+const IMGC=new Map();let tileOK=0,tileErr=0;
+function getTile(kind,z,x,y,cb){const n=2**z;x=((x%n)+n)%n;if(y<0||y>=n)return null;const k=kind+z+'/'+x+'/'+y;let r=IMGC.get(k);
+ if(r){if(r.ok)return r.img;if(r.err||!cb)return null;r.cbs.push(cb);return null}
+ const img=new Image();img.crossOrigin='anonymous';r={img,ok:false,err:false,cbs:cb?[cb]:[]};IMGC.set(k,r);
+ img.onload=()=>{r.ok=true;tileOK++;r.cbs.forEach(f=>f(img))};img.onerror=()=>{r.err=true;tileErr++;r.cbs.forEach(f=>f(null))};img.src=TURL[kind](z,x,y);return null}
+function loadTile(kind,z,x,y){return new Promise(res=>{const n=2**z;x=((x%n)+n)%n;if(y<0||y>=n)return res(null);const k=kind+z+'/'+x+'/'+y;let r=IMGC.get(k);
+ const t=setTimeout(()=>res(null),20000);const done=im=>{clearTimeout(t);res(im)};
+ if(r&&r.ok)return done(r.img);if(r&&r.err)return done(null);
+ if(r){r.cbs.push(done);return}getTile(kind,z,x,y,done)})}
+// zone picker
+let MP={cx:0,cy:0,z:15,layer:'sat',zx:0,zy:0,size:400,dem:true,lat:27.01,lon:49.65};
+(function(){const m=ll2m(MP.lon,MP.lat);MP.cx=MP.zx=m[0];MP.cy=MP.zy=m[1]})();
+function openZonePicker(){
+ modal(L('اختار المنطقة على الخريطة','Pick the zone on the map'),`<div class="foot" style="margin-bottom:6px"><span class="pill" style="background:#ffe9a8;color:#7a5200">${L('يحتاج إنترنت','Needs internet')}</span> ${L('الصور والتضاريس بتتحمّل من الإنترنت. من غير إنترنت استخدم الأرض الافتراضية.','Imagery and terrain load online. Offline, use the synthetic ground.')}</div>
+ <div class="row"><input id="mq" placeholder="${L('ابحث عن مكان (مثال: Jubail)','Search a place (e.g. Jubail)')}" style="flex:1;padding:6px;border:1px solid #bcc8d4;border-radius:6px"><button class="b" id="mgo">${L('بحث','Search')}</button></div>
+ <div style="position:relative"><canvas id="mc" width="800" height="440" style="width:100%;border-radius:8px;touch-action:none;background:#cfd6de;cursor:grab"></canvas><div id="mnet" style="display:none;position:absolute;top:8px;left:8px;right:8px;background:#e76f51;color:#fff;border-radius:8px;padding:8px;font-size:13px"></div>
+ <div style="position:absolute;top:8px;inset-inline-end:8px;display:flex;flex-direction:column;gap:4px"><button class="b" id="mzi">+</button><button class="b" id="mzo">-</button></div></div>
+ <div class="row" style="flex-wrap:wrap"><button class="b a" id="lsat">${L('أقمار صناعية (Esri)','Satellite (Esri)')}</button><button class="b" id="losm">${L('شوارع (OpenStreetMap)','Streets (OpenStreetMap)')}</button><button class="b" disabled>${L('طبوغرافي: قريبًا','Topo: soon')}</button>
+ <label style="font-size:12px"><input type="checkbox" id="mdem" ${MP.dem?'checked':''}> ${L('مناسيب حقيقية (AWS Terrain)','Real elevations (AWS Terrain)')}</label></div>
+ <div class="row"><label>${L('حجم المنطقة','Zone size')}</label><input type="range" id="msz" min="200" max="1000" step="50" value="${MP.size}"><b id="mszv"></b></div>
+ <div class="foot mono" id="mro"></div>
+ <div class="foot">© Esri, Maxar, Earthstar Geographics · © OpenStreetMap contributors · Terrain: Mapzen/AWS Terrain Tiles</div>
+ <p><button class="b a" id="mgo2">${L('استخدم هذه المنطقة','Use this zone')}</button> <button class="b" id="msyn">${L('أرض افتراضية (أوفلاين)','Synthetic ground (offline)')}</button> <button class="b" id="mbk">${L('رجوع','Back')}</button></p>`);
+ const cv=$('mc'),c=cv.getContext('2d');let redo=0;
+ const ppm=()=>256*2**MP.z/(2*ORG),cosl=()=>Math.cos(m2ll(MP.zx,MP.zy)[1]*PI/180);
+ const sx=x=>cv.width/2+(x-MP.cx)*ppm(),sy=y=>cv.height/2-(y-MP.cy)*ppm();
+ const draw=()=>{redo=0;if(!document.body.contains(cv))return;c.fillStyle='#cfd6de';c.fillRect(0,0,cv.width,cv.height);const z=MP.z,n=2**z,x1=MP.cx-cv.width/2/ppm(),x2=MP.cx+cv.width/2/ppm(),y1=MP.cy-cv.height/2/ppm(),y2=MP.cy+cv.height/2/ppm();
+  const k=MP.layer==='sat'?'sat':'osm';const ts=256*cv.width/(cv.width);
+  for(let ty=Math.floor(tileY(y2,z));ty<=Math.floor(tileY(y1,z));ty++)for(let tx=Math.floor(tileX(x1,z));tx<=Math.floor(tileX(x2,z));tx++){
+   const im=getTile(k,z,tx,ty,()=>{if(!redo)redo=requestAnimationFrame(draw)});const px=sx(tx/n*2*ORG-ORG),py=sy(ORG-ty/n*2*ORG),s=256;if(im)c.drawImage(im,px,py,s+.5,s+.5)}
+  const half=MP.size/cosl()/2*ppm(),zx=sx(MP.zx),zy=sy(MP.zy);c.fillStyle='rgba(255,183,3,.18)';c.strokeStyle='#ffb703';c.lineWidth=3;c.fillRect(zx-half,zy-half*.75,half*2,half*1.5);c.strokeRect(zx-half,zy-half*.75,half*2,half*1.5);
+  c.fillStyle='#ffb703';for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){c.fillRect(zx+a*half-4,zy+b*half*.75-4,8,8)}
+  const ll=m2ll(MP.zx,MP.zy);$('mszv').textContent=MP.size+' m';
+  $('mro').textContent=`EPSG:3857  X=${MP.zx.toFixed(1)}  Y=${MP.zy.toFixed(1)}  ·  lat ${ll[1].toFixed(5)} lon ${ll[0].toFixed(5)}  ·  ${MP.size}×${Math.round(MP.size*.75)} m  ·  z${MP.z}`;
+  const nb=$('mnet');if(tileOK===0&&tileErr>3){nb.style.display='block';nb.textContent=L('مفيش اتصال بالإنترنت أو الخريطة محجوبة. تقدر تكمل بالأرض الافتراضية (أوفلاين).','No internet or the map is blocked. You can continue with the offline synthetic ground.')}else nb.style.display='none'};
+ draw();setTimeout(draw,1500);setTimeout(draw,4000);
+ let dg=null;const pos=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const[x,y]=pos(e),half=MP.size/cosl()/2*ppm(),zx=sx(MP.zx),zy=sy(MP.zy);
+  dg=(Math.abs(x-zx)<half&&Math.abs(y-zy)<half*.75)?{t:'z',x,y}:{t:'p',x,y}};
+ cv.onpointermove=e=>{if(!dg)return;const[x,y]=pos(e),dx=(x-dg.x)/ppm(),dy=(y-dg.y)/ppm();dg.x=x;dg.y=y;if(dg.t==='z'){MP.zx+=dx;MP.zy-=dy}else{MP.cx-=dx;MP.cy+=dy}draw()};
+ cv.onpointerup=cv.onpointercancel=()=>dg=null;
+ const zoom=d=>{MP.z=clamp(MP.z+d,3,19);draw()};cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1:-1)};$('mzi').onclick=()=>zoom(1);$('mzo').onclick=()=>zoom(-1);
+ const lay=l=>{MP.layer=l;$('lsat').className='b'+(l==='sat'?' a':'');$('losm').className='b'+(l==='osm'?' a':'');draw()};$('lsat').onclick=()=>lay('sat');$('losm').onclick=()=>lay('osm');lay(MP.layer);
+ $('msz').oninput=e=>{MP.size=+e.target.value;draw()};$('mdem').onchange=e=>MP.dem=e.target.checked;
+ const search=async()=>{const q=$('mq').value.trim();if(!q)return;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();if(j[0]){const m=ll2m(+j[0].lon,+j[0].lat);MP.cx=MP.zx=m[0];MP.cy=MP.zy=m[1];MP.z=15;draw()}else toast(L('مفيش نتيجة','No result'))}catch(e){toast(L('البحث محتاج إنترنت','Search needs internet'))}};
+ $('mgo').onclick=search;$('mq').onkeydown=e=>{if(e.key==='Enter')search()};
+ $('mbk').onclick=openStart;$('msyn').onclick=openZonePickerSyn;$('mgo2').onclick=newRealProject}
+async function loadReal(prog){const R0=S.real,size=R0.size,w=size,h=size*0.75,cosl=Math.cos(R0.lat*PI/180),sp=size/cosl,spy=h/cosl;
+ const bx1=R0.cx-sp/2,bx2=R0.cx+sp/2,by1=R0.cy-spy/2,by2=R0.cy+spy/2;
+ const comp=async(kind,z)=>{const tx1=Math.floor(tileX(bx1,z)),tx2=Math.floor(tileX(bx2,z)),ty1=Math.floor(tileY(by2,z)),ty2=Math.floor(tileY(by1,z));const cv=document.createElement('canvas');cv.width=(tx2-tx1+1)*256;cv.height=(ty2-ty1+1)*256;const c=cv.getContext('2d',{willReadFrequently:true});let ok=0,tot=0;const jobs=[];
+  for(let ty=ty1;ty<=ty2;ty++)for(let tx=tx1;tx<=tx2;tx++){tot++;jobs.push(loadTile(kind,z,tx,ty).then(im=>{if(im){c.drawImage(im,(tx-tx1)*256,(ty-ty1)*256);ok++}}))}
+  await Promise.all(jobs);return{cv,c,tx1,ty1,ok,tot}};
+ // imagery
+ prog&&prog(L('تحميل صور الأقمار الصناعية','Loading satellite imagery'),15);
+ const zi=clamp(Math.ceil(Math.log2(1100*3*ORG/(256*sp))),10,19);let T=await comp('sat',zi);
+ if(T.ok>0){const sxp=(tileX(bx1,zi)-T.tx1)*256,syp=(tileY(by2,zi)-T.ty1)*256,swp=(tileX(bx2,zi)-tileX(bx1,zi))*256,shp=(tileY(by1,zi)-tileY(by2,zi))*256;
+  const tw=1536,th=1152,o=document.createElement('canvas');o.width=tw;o.height=th;const oc=o.getContext('2d',{willReadFrequently:true});oc.drawImage(T.cv,sxp,syp,swp,shp,0,0,tw,th);
+  TEXCV=o;try{const id=oc.getImageData(0,0,tw,th);TEX={d:id.data,w:tw,h:th};R0.img=true}catch(e){TEX=null;R0.img=false}}else{TEX=null;TEXCV=null;R0.img=false}
+ // elevation
+ R0.dem=false;DEM=null;
+ if(R0.wantDem){prog&&prog(L('تحميل مناسيب الأرض','Loading terrain elevations'),55);
+  const zd=clamp(Math.ceil(Math.log2(260*2*ORG/(256*sp))),8,14);const D=await comp('dem',zd);
+  if(D.ok===D.tot&&D.tot>0){const W2=D.cv.width,H2=D.cv.height,px=D.c.getImageData(0,0,W2,H2).data,hh=new Float32Array(W2*H2);for(let i=0;i<W2*H2;i++)hh[i]=px[i*4]*256+px[i*4+1]+px[i*4+2]/256-32768;
+   const nx=201,ny=151,ds=w/200,d=new Float32Array(nx*ny);
+   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const mx=R0.cx+(i*ds-w/2)/cosl,my=R0.cy+(j*ds-h/2)/cosl,u=clamp((tileX(mx,zd)-D.tx1)*256-.5,0,W2-1.001),v=clamp((tileY(my,zd)-D.ty1)*256-.5,0,H2-1.001),i0=u|0,j0=v|0,fu=u-i0,fv=v-j0,k=j0*W2+i0;
+    d[j*nx+i]=hh[k]*(1-fu)*(1-fv)+hh[k+1]*fu*(1-fv)+hh[k+W2]*(1-fu)*fv+hh[k+W2+1]*fu*fv}
+   DEM={nx,ny,ds,d};R0.dem=true}}
+ // contour interval from relief
+ if(R0.dem){let lo=1e9,hi=-1e9;for(const v of DEM.d){if(v<lo)lo=v;if(v>hi)hi=v}const r=hi-lo;CI=r>60?5:r>25?2:r>8?1:0.5;R0.relief=r}else CI=1}
+async function newRealProject(){
+ const size=MP.size,ll=m2ll(MP.zx,MP.zy);
+ modal(L('جارٍ بناء سطح الأرض','Building terrain surface'),`<div id="tp" style="font-size:14px"></div><div class="bar"><i id="tb"></i></div><div class="foot">${L('بيحمّل من الإنترنت، ممكن ياخد ثواني.','Loading online, this can take a few seconds.')}</div>`,true);
+ const prog=(m,p)=>{$('tp').textContent=m+'…';$('tb').style.width=p+'%'};
+ S=defProject('hills',0,0,size);S.real={cx:MP.zx,cy:MP.zy,size,lat:ll[1],lon:ll[0],wantDem:MP.dem,dem:false,img:false};applyZone();hasSaved=false;
+ prog(L('تجهيز','Preparing'),5);
+ try{await loadReal(prog)}catch(e){console.warn(e)}
+ prog(L('حساب المقاطع والكميات','Computing sections'),85);
+ S.pts.forEach(p=>p.z=+ground(p.x,p.y).toFixed(2));S.zone={x0:0,y0:0,size};
+ setTimeout(()=>{compute();HIST=[];HI=-1;hist();prog(L('أول رسم 3D','First 3D render'),95);setTimeout(()=>{setView('3d');camReset();fitView();build();refresh();$('tb').style.width='100%';
+  const R0=S.real;setTimeout(()=>{closeModal();toast(R0.img&&R0.dem?L('تم تحميل الصور والمناسيب الحقيقية','Real imagery and elevations loaded'):R0.img?L('الصور اتحملت لكن المناسيب افتراضية','Imagery loaded, elevations are synthetic'):L('مفيش اتصال: الأرض والصور افتراضية','No connection: ground and imagery are synthetic'))},250)},40)},40)}
+// ---------- Drainage module (simplified gravity pipes, full-bore Manning)
+FLY.drain=[
+ {a:'رسم شبكة صرف',e:'Draw Drainage Run',da:'اضغط لوضع غرف التفتيش، الأنابيب بتتوصل تلقائي',de:'Click to place chambers; pipes connect automatically',k:'DR',act:()=>setTool('dnode')},
+ {a:'الطول القطاعي والجدول',e:'Long Section & Schedule',da:'مناسيب الأنابيب، الميل، الغطاء والسرعة',de:'Pipe inverts, gradient, cover and velocity',act:()=>openDrainSection()},
+ {a:'مسح الشبكة',e:'Clear Network',da:'يمسح كل الغرف والأنابيب',de:'Removes all chambers and pipes',act:()=>{S.drain.nodes=[];S.drain.pipes=[];S.dsel=-1;hist();build();refresh();toast(L('تم المسح','Cleared'))}},
+ {a:'غرفة تفتيش منفردة',e:'Single Chamber',da:'قريبًا',de:'Soon',soon:1},{a:'مجمع أمطار/Gully',e:'Gully / Inlet',da:'قريبًا',de:'Soon',soon:1},{a:'تصميم تلقائي للأقطار',e:'Auto-size Pipes',da:'قريبًا',de:'Soon',soon:1}];
+const MAN=0.013;
+function pipeInfo(p){const D=S.drain,A=D.nodes[p.a],B=D.nodes[p.b];if(!A||!B)return null;const len=Math.hypot(B.x-A.x,B.y-A.y)||0.001,dn=p.dia/1000,slope=(A.inv-B.inv)/len;
+ const gA=ground(A.x,A.y),gB=ground(B.x,B.y),covA=gA-A.inv-dn,covB=gB-B.inv-dn;
+ const V=slope>0?(1/MAN)*Math.pow(dn/4,2/3)*Math.sqrt(slope):0,Q=V*Math.PI*dn*dn/4*1000;
+ const tw=dn+0.6,d1=gA-A.inv+dn*0+0.15,d2=gB-B.inv+0.15,vol=tw*Math.max(0,(d1+d2)/2)*len;
+ const fl=[];if(slope<=0)fl.push(L('ميل عكسي','Adverse gradient'));else{if(V<0.75)fl.push(L('سرعة أقل من 0.75','V<0.75 m/s'));if(V>3)fl.push(L('سرعة أعلى من 3','V>3 m/s'))}
+ if(Math.min(covA,covB)<D.cover)fl.push(L('غطاء أقل من '+D.cover+' م','Cover < '+D.cover+' m'));
+ return{len,slope,V,Q,covA,covB,vol,fl,gA,gB}}
+function dnodeAt(p){let b=-1,bd=W*0.03;S.drain.nodes.forEach((n,i)=>{const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<bd){bd=d;b=i}});return b}
+function dnodeClick(p,dbl){const D=S.drain;let i=dnodeAt(p);
+ if(i<0){const g=ground(p.x,p.y),prev=D.nodes[D.last];let inv;
+  if(prev){const len=Math.hypot(p.x-prev.x,p.y-prev.y);inv=prev.inv-len*D.grade/100}else inv=g-D.cover-D.dia/1000-0.1;
+  D.nodes.push({x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,inv:+inv.toFixed(2)});i=D.nodes.length-1;
+  if(prev&&D.last!==i)D.pipes.push({a:D.last,b:i,dia:D.dia})}
+ else if(D.last!=null&&D.last>=0&&D.last!==i&&!D.pipes.some(q=>(q.a===D.last&&q.b===i)||(q.a===i&&q.b===D.last))){const A=D.nodes[D.last],B=D.nodes[i];if(A.inv>B.inv)D.pipes.push({a:D.last,b:i,dia:D.dia});else D.pipes.push({a:i,b:D.last,dia:D.dia})}
+ D.last=i;S.dsel=i;
+ if(dbl){D.last=-1;tool='select'}
+ hist();build();chrome();refresh()}
+function drainDraw(ctx,P,is3){const D=S.drain;if(!D||!D.nodes.length)return;ctx.save();ctx.setLineDash([]);
+ for(const pp of D.pipes){const A=D.nodes[pp.a],B=D.nodes[pp.b];if(!A||!B)continue;const a=P(A.x,A.y),b=P(B.x,B.y);if(!a||!b)continue;
+  const inf=pipeInfo(pp),bad=inf&&inf.fl.length;ctx.strokeStyle=bad?'#e63946':'#0ea5a4';ctx.lineWidth=Math.max(3,pp.dia/90);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
+  if(inf){ctx.fillStyle='#075e5d';ctx.font='bold 11px Tahoma';ctx.fillText(`Ø${pp.dia} ${(inf.slope*100).toFixed(2)}%`,(a[0]+b[0])/2+4,(a[1]+b[1])/2-5)}}
+ D.nodes.forEach((n,i)=>{const q=P(n.x,n.y);if(!q)return;n.__q=q;
+  if(is3){const q2=P(n.x,n.y,n.inv);if(q2){ctx.strokeStyle='#0ea5a4';ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q2[0],q2[1]);ctx.stroke();ctx.setLineDash([])}}
+  ctx.beginPath();ctx.arc(q[0],q[1],i===S.dsel?10:8,0,7);ctx.fillStyle=i===S.dsel?'#ffb703':'#fff';ctx.fill();ctx.strokeStyle='#0ea5a4';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#075e5d';ctx.font='bold 11px Tahoma';ctx.fillText('CH'+(i+1)+'  IL '+n.inv.toFixed(2),q[0]+11,q[1]+4)});ctx.restore()}
+function hitDN(sx,sy,is3){let b=-1,bd=18;(S.drain?S.drain.nodes:[]).forEach((n,i)=>{const q=n.__q;if(!q)return;const d=Math.hypot(q[0]-sx,q[1]-sy);if(d<bd){bd=d;b=i}});return b}
+// side panel
+function buildDrain(){const side=$('side');let card=$('dcard');if(!card){card=document.createElement('div');card.className='card';card.id='dcard';side.insertBefore(card,$('legend'))}
+ const D=S.drain;card.innerHTML=`<h3>${L('الصرف','Drainage')} <button class="b a" id="ddraw">${L('+ رسم','+ Draw')}</button> <button class="b" id="dsec">${L('قطاع وجدول','Section')}</button></h3><div id="dg"></div><div id="dn"></div>`;
+ $('ddraw').onclick=()=>setTool('dnode');$('dsec').onclick=openDrainSection;const g=$('dg');
+ sel(g,L('القطر الافتراضي (مم)','Default dia (mm)'),D,'dia',[150,225,300,375,450,600,900].map(v=>[v,v]));D.dia=+D.dia;
+ fld(g,L('الميل الافتراضي %','Default gradient %'),D,'grade',0.2,5,0.1);fld(g,L('أقل غطاء (م)','Min cover (m)'),D,'cover',0.3,2,0.1);
+ const dn=$('dn');D.nodes.forEach((n,i)=>{const it=document.createElement('div');it.className='item';it.innerHTML=`<b>CH${i+1}</b> `;it.onclick=()=>{S.dsel=i;refresh()};fld(it,'E',n,'x',0,W,1);fld(it,'N',n,'y',0,H,1);fld(it,L('منسوب القاع','Invert'),n,'inv',-50,1000,0.01);
+  const b=document.createElement('button');b.className='b d';b.textContent=L('حذف','Delete');b.onclick=()=>{D.nodes.splice(i,1);D.pipes=D.pipes.filter(q=>q.a!==i&&q.b!==i).map(q=>({...q,a:q.a>i?q.a-1:q.a,b:q.b>i?q.b-1:q.b}));D.last=-1;S.dsel=-1;hist();build();refresh()};it.appendChild(b);dn.appendChild(it)});
+ D.pipes.forEach((q,i)=>{const it=document.createElement('div');it.className='item';const inf=pipeInfo(q);it.innerHTML=`<b>${L('أنبوب','Pipe')} ${i+1}</b> CH${q.a+1}→CH${q.b+1} · ${inf?inf.len.toFixed(1):'-'} m `;sel(it,L('القطر (مم)','Dia (mm)'),q,'dia',[150,225,300,375,450,600,900].map(v=>[v,v]));q.dia=+q.dia;
+  if(inf&&inf.fl.length){const w=document.createElement('div');w.style.cssText='color:#c1121f;font-size:11px';w.textContent='⚠ '+inf.fl.join(' · ');it.appendChild(w)}dn.appendChild(it)});
+ if(!D.nodes.length)dn.innerHTML=`<div class="foot">${L('اضغط "رسم" ثم ضع غرف التفتيش على الأرض. نقر مزدوج للإنهاء.','Press Draw, then place chambers on the ground. Double-click to finish.')}</div>`}
+const _bld=build;build=function(){_bld();buildDrain()};
+// long section + schedule
+function openDrainSection(){const D=S.drain;if(!D.pipes.length){toast(L('ارسم شبكة الأول','Draw a network first'));return}
+ let rows='',tv=0,tl=0;D.pipes.forEach((q,i)=>{const f=pipeInfo(q);tv+=f.vol;tl+=f.len;rows+=`<tr${f.fl.length?' style="background:#ffe9e9"':''}><td>${i+1}</td><td>CH${q.a+1}→CH${q.b+1}</td><td>${f.len.toFixed(1)}</td><td>${q.dia}</td><td>${D.nodes[q.a].inv.toFixed(2)}</td><td>${D.nodes[q.b].inv.toFixed(2)}</td><td>${(f.slope*100).toFixed(2)}</td><td>${Math.min(f.covA,f.covB).toFixed(2)}</td><td>${f.V.toFixed(2)}</td><td>${f.Q.toFixed(0)}</td><td>${f.vol.toFixed(0)}</td><td style="text-align:start">${f.fl.join(' · ')||'OK'}</td></tr>`});
+ modal(L('الصرف: قطاع طولي وجدول','Drainage: long section & schedule'),`<canvas id="dc" width="900" height="260" style="width:100%;background:#fff;border:1px solid #dde3ea;border-radius:8px"></canvas><p><b>${L('إجمالي الطول','Total length')}:</b> ${tl.toFixed(1)} m &nbsp; <b>${L('حفر الخندق التقريبي','Approx. trench')}:</b> ${tv.toFixed(0)} m³</p>
+ <div style="overflow:auto"><table class="sc"><tr><th>#</th><th>${L('من→إلى','From→To')}</th><th>${L('طول','L m')}</th><th>Ø mm</th><th>IL ${L('بداية','up')}</th><th>IL ${L('نهاية','down')}</th><th>${L('ميل %','Slope %')}</th><th>${L('غطاء م','Cover m')}</th><th>V m/s</th><th>Q L/s</th><th>${L('خندق m³','Trench m³')}</th><th>${L('ملاحظات','Checks')}</th></tr>${rows}</table></div>
+ <p><button class="b a" id="dcsv">${L('تصدير CSV','Export CSV')}</button></p><p class="foot">${L('حساب مبسط: ماسورة ممتلئة بمعادلة مانينج (n=0.013)، من غير تدفق مطر ولا تصميم هيدروليكي. الخندق = (القطر+0.6 م) × العمق المتوسط. مش للتصميم النهائي.','Simplified: full-bore Manning (n=0.013). No rainfall or hydraulic design. Trench = (dia+0.6 m) × mean depth. Not for final design.')}</p>`);
+ const cv=$('dc'),c=cv.getContext('2d');c.direction='ltr';const pad=50,w=cv.width-pad*2,h=cv.height-pad*2;let st=[0],cum=0;const seq=[];
+ D.pipes.forEach((q,i)=>{const f=pipeInfo(q);seq.push({s0:cum,s1:cum+f.len,A:D.nodes[q.a],B:D.nodes[q.b],q,f});cum+=f.len});
+ let lo=1e9,hi=-1e9;for(const s of seq)for(const[n,t]of[[s.A,0],[s.B,1]]){const g=ground(n.x,n.y);lo=Math.min(lo,n.inv-0.5,g);hi=Math.max(hi,g+0.5)}
+ const X=s=>pad+s/Math.max(cum,1)*w,Y=z=>pad+h-(z-lo)/Math.max(hi-lo,1)*h;
+ c.strokeStyle='#8b9aab';c.lineWidth=2;c.beginPath();let first=true;for(const s of seq){for(let k=0;k<=20;k++){const t=k/20,x=s.A.x+(s.B.x-s.A.x)*t,y=s.A.y+(s.B.y-s.A.y)*t,sx=X(s.s0+(s.s1-s.s0)*t);const sy=Y(ground(x,y));if(first){c.moveTo(sx,sy);first=false}else c.lineTo(sx,sy)}}c.stroke();
+ for(const s of seq){c.strokeStyle=s.f.fl.length?'#e63946':'#0ea5a4';c.lineWidth=Math.max(3,s.q.dia/80);c.beginPath();c.moveTo(X(s.s0),Y(s.A.inv+s.q.dia/2000));c.lineTo(X(s.s1),Y(s.B.inv+s.q.dia/2000));c.stroke()}
+ c.fillStyle='#0b2540';c.font='11px Tahoma';c.textAlign='center';seq.forEach((s,i)=>{const pts=[[s.s0,s.A,i+1],[s.s1,s.B,s.q.b+1]];for(const[ss,n,id]of pts){c.strokeStyle='#0ea5a4';c.lineWidth=1.5;c.beginPath();c.moveTo(X(ss),Y(ground(n.x,n.y)));c.lineTo(X(ss),Y(n.inv));c.stroke();c.fillText('CH'+id,X(ss),Y(ground(n.x,n.y))-6);c.fillText(n.inv.toFixed(2),X(ss),Y(n.inv)+14)}});
+ c.textAlign='start';c.fillStyle='#667';c.fillText(L('الأرض','Ground')+' (gray) · '+L('الأنبوب','Pipe')+' (teal)  '+lo.toFixed(1)+' - '+hi.toFixed(1)+' m','10','16');
+ $('dcsv').onclick=()=>{let t='\ufeffpipe,from,to,length_m,dia_mm,il_up,il_down,slope_pct,min_cover_m,velocity_ms,capacity_ls,trench_m3,checks\n';D.pipes.forEach((q,i)=>{const f=pipeInfo(q);t+=[i+1,'CH'+(q.a+1),'CH'+(q.b+1),f.len.toFixed(2),q.dia,D.nodes[q.a].inv,D.nodes[q.b].inv,(f.slope*100).toFixed(3),Math.min(f.covA,f.covB).toFixed(2),f.V.toFixed(2),f.Q.toFixed(1),f.vol.toFixed(1),'"'+(f.fl.join('; ')||'OK')+'"'].join(',')+'\n'});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='infrapilot_drainage.csv';a.click()}}
+// ---------- Services (utility lines) + clash detection
+const UT={water:{ar:'مياه',en:'Water',col:'#1677ff',depth:1.0,dia:200},power:{ar:'كهرباء',en:'Power',col:'#e76f51',depth:0.8,dia:100},tele:{ar:'اتصالات',en:'Telecom',col:'#8e44ad',depth:0.6,dia:100},gas:{ar:'غاز',en:'Gas',col:'#f59e0b',depth:0.9,dia:150}};
+let utype='water',clashes=[];
+FLY.util=Object.keys(UT).map(k=>({a:'رسم خط '+UT[k].ar,e:'Draw '+UT[k].en+' line',da:'عمق افتراضي '+UT[k].depth+' م',de:'Default depth '+UT[k].depth+' m',k:k.toUpperCase().slice(0,2),act:()=>{utype=k;setTool('util')}})).concat([{a:'كشف التعارضات',e:'Run Clash Check',da:'بين الخدمات والصرف والطريق',de:'Between services, drainage and road',act:()=>openClashes()},{a:'مسح الخدمات',e:'Clear Services',da:'يمسح كل الخطوط',de:'Removes all service lines',act:()=>{S.util.lines=[];hist();build();refresh()}}]);
+function utilDraw(ctx,P){const U=S.util;if(!U)return;ctx.save();for(const ln of U.lines){const t=UT[ln.type];ctx.strokeStyle=t.col;ctx.lineWidth=3;ctx.setLineDash([9,5]);ctx.beginPath();let f=true,mid=null;ln.pts.forEach((p,i)=>{const q=P(p[0],p[1]);if(!q)return;if(f){ctx.moveTo(q[0],q[1]);f=false}else ctx.lineTo(q[0],q[1]);if(i===Math.floor(ln.pts.length/2))mid=q});ctx.stroke();ctx.setLineDash([]);if(mid){ctx.fillStyle=t.col;ctx.font='bold 11px Tahoma';ctx.fillText(L(t.ar,t.en)+' '+ln.depth+'m',mid[0]+5,mid[1]-6)}}
+ ctx.strokeStyle='#d90429';ctx.lineWidth=3;for(const c of clashes){const q=P(c.x,c.y);if(!q)continue;ctx.beginPath();ctx.moveTo(q[0]-8,q[1]-8);ctx.lineTo(q[0]+8,q[1]+8);ctx.moveTo(q[0]+8,q[1]-8);ctx.lineTo(q[0]-8,q[1]+8);ctx.stroke();ctx.beginPath();ctx.arc(q[0],q[1],12,0,7);ctx.stroke()}ctx.restore()}
+function allSegs(){const out=[],D=S.drain,U=S.util;
+ D.pipes.forEach((q,i)=>{const A=D.nodes[q.a],B=D.nodes[q.b];if(!A||!B)return;out.push({id:'drain'+i,name:L('صرف أنبوب ','Drain pipe ')+(i+1),a:[A.x,A.y,A.inv+q.dia/2000],b:[B.x,B.y,B.inv+q.dia/2000],r:q.dia/2000,nodes:[q.a,q.b],kind:'D'})});
+ U.lines.forEach((ln,li)=>{for(let i=1;i<ln.pts.length;i++){const p=ln.pts[i-1],q=ln.pts[i];out.push({id:'u'+li,name:L(UT[ln.type].ar,UT[ln.type].en)+' #'+(li+1),a:[p[0],p[1],null],b:[q[0],q[1],null],r:ln.dia/2000,depth:ln.depth,kind:'U'})}});return out}
+function zAt(s,t){const x=s.a[0]+(s.b[0]-s.a[0])*t,y=s.a[1]+(s.b[1]-s.a[1])*t;return{x,y,z:s.a[2]===null?ground(x,y)-s.depth:s.a[2]+(s.b[2]-s.a[2])*t}}
+function runClash(){clashes=[];const segs=allSegs(),U=S.util,res=[];const key=new Map();
+ const samp=segs.map(s=>{const len=Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1]),n=Math.max(2,Math.ceil(len/1));const a=[];for(let k=0;k<=n;k++)a.push(zAt(s,k/n));return a});
+ for(let i=0;i<segs.length;i++)for(let j=i+1;j<segs.length;j++){const A=segs[i],B=segs[j];if(A.id===B.id)continue;if(A.kind==='D'&&B.kind==='D'&&A.nodes.some(n=>B.nodes.includes(n)))continue;
+  let best=null;for(const p of samp[i])for(const q of samp[j]){const dh=Math.hypot(p.x-q.x,p.y-q.y);if(dh>3)continue;const d=Math.hypot(dh,p.z-q.z)-A.r-B.r;if(!best||d<best.d)best={d,x:(p.x+q.x)/2,y:(p.y+q.y)/2,dz:p.z-q.z}}
+  if(best&&best.d<U.clash){const k=[A.id,B.id].sort().join('|'),old=key.get(k);if(!old||best.d<old.d){const rec={type:L('تعارض خدمات','Service clash'),a:A.name,b:B.name,x:best.x,y:best.y,d:best.d};key.set(k,rec)}}}
+ for(const r of key.values())res.push(r);
+ // road cover
+ const rc=new Map();segs.forEach((s,i)=>{for(const p of samp[i]){let b=null,bd=1e9;for(const c of R.smp){const d=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd){bd=d;b=c}}if(!b)continue;if(bd<Math.max(b.hwL,b.hwR)){const cover=b.z-(p.z+s.r);if(cover<U.rcover){const o=rc.get(s.name);if(!o||cover<o.d)rc.set(s.name,{type:L('غطاء تحت الطريق','Cover under road'),a:s.name,b:L('الطريق','Road'),x:p.x,y:p.y,d:cover})}}}});
+ for(const r of rc.values())res.push(r);clashes=res;return res}
+function openClashes(){const res=runClash();refresh();
+ const rows=res.map(r=>`<tr><td style="text-align:start">${r.type}</td><td>${r.a}</td><td>${r.b}</td><td>${r.x.toFixed(0)}, ${r.y.toFixed(0)}</td><td style="color:${r.d<0?'#c1121f':'#b45309'}">${r.d.toFixed(2)}</td></tr>`).join('');
+ modal(L('كشف التعارضات','Clash detection'),`<div class="row"><label>${L('أقل خلوص بين الخطوط (م)','Min clearance (m)')}</label><input type="number" id="cl1" value="${S.util.clash}" step="0.05" min="0" max="2"><label>${L('أقل غطاء تحت الطريق (م)','Min road cover (m)')}</label><input type="number" id="cl2" value="${S.util.rcover}" step="0.05" min="0" max="2"><button class="b a" id="clr">${L('أعد الفحص','Re-run')}</button></div>
+ <p><b>${res.length?res.length+L(' تعارض',' clashes'):L('مفيش تعارضات بالحدود دي','No clashes at these limits')}</b> · ${L('خطوط خدمات','service lines')}: ${S.util.lines.length} · ${L('أنابيب صرف','drain pipes')}: ${S.drain.pipes.length}</p>
+ ${res.length?`<table class="sc"><tr><th>${L('النوع','Type')}</th><th>A</th><th>B</th><th>E, N</th><th>${L('الخلوص م','Clearance m')}</th></tr>${rows}</table>`:''}
+ <p class="foot">${L('الفحص بنقاط كل 1 م على محاور الأنابيب والخطوط (3D)، بنصف القطر. الخدمات بتتبع الأرض بعمق ثابت. علامات X حمراء على اللوحة. مبسط وغير بديل عن مراجعة هندسية.','Checked at 1 m samples along pipe/line centrelines in 3D, minus radii. Services follow the ground at a fixed depth. Red X marks show on the canvases. Simplified, not a substitute for engineering review.')}</p>`);
+ $('clr').onclick=()=>{S.util.clash=+$('cl1').value;S.util.rcover=+$('cl2').value;openClashes()}}
+function buildUtil(){const side=$('side');let card=$('ucard');if(!card){card=document.createElement('div');card.className='card';card.id='ucard';side.insertBefore(card,$('legend'))}
+ const U=S.util;card.innerHTML=`<h3>${L('الخدمات','Services')} <button class="b" id="ucl">${L('فحص التعارض','Clashes')}</button></h3><div id="ul"></div>`;$('ucl').onclick=openClashes;const ul=$('ul');
+ if(!U.lines.length)ul.innerHTML=`<div class="foot">${L('الشبكات ← خدمات لرسم خط مياه/كهرباء/اتصالات/غاز.','Networks > Services to draw water/power/telecom/gas lines.')}</div>`;
+ U.lines.forEach((ln,i)=>{const it=document.createElement('div');it.className='item';it.innerHTML=`<b style="color:${UT[ln.type].col}">${L(UT[ln.type].ar,UT[ln.type].en)} #${i+1}</b> `;fld(it,L('العمق (م)','Depth (m)'),ln,'depth',0.2,4,0.1);fld(it,L('القطر (مم)','Dia (mm)'),ln,'dia',25,900,5);const b=document.createElement('button');b.className='b d';b.textContent=L('حذف','Delete');b.onclick=()=>{U.lines.splice(i,1);hist();build();refresh()};it.appendChild(b);ul.appendChild(it)})}
+const _bld2=build;build=function(){_bld2();buildUtil()};
+// ---------- Roundabouts (platform ring at a flat level; volumes vs ground; no batter)
+let rbp=null;
+function rbVol(r){const R0=r.r,lvl=r.lvl,cell=1;let cut=0,fill=0,x0=r.x-R0,y0=r.y-R0;for(let x=x0;x<=r.x+R0;x+=cell)for(let y=y0;y<=r.y+R0;y+=cell){const d=Math.hypot(x-r.x,y-r.y);if(d>R0||d<r.island)continue;const g=ground(x,y)-lvl;if(g>0)cut+=g*cell*cell;else fill-=g*cell*cell}return{cut,fill}}
+function rbClick(p){if(!rbp){rbp={x:p.x,y:p.y};toast(L('اضغط لتحديد نصف القطر','Click to set the radius'));refresh();return}
+ const rad=Math.max(8,Math.round(Math.hypot(p.x-rbp.x,p.y-rbp.y)));const g=ground(rbp.x,rbp.y);
+ S.rbs.push({x:Math.round(rbp.x*10)/10,y:Math.round(rbp.y*10)/10,r:rad,w:Math.min(8,rad*0.45),island:0,lvl:+g.toFixed(2)});const r=S.rbs[S.rbs.length-1];r.island=Math.max(1,r.r-r.w);rbp=null;tool='select';hist();build();chrome();refresh();toast(L('تم إضافة الدوار. عدّل من اللوحة الجانبية.','Roundabout added. Edit it in the side panel.'))}
+function rbDraw(ctx,P,is3){ctx.save();const ring=(cx,cy,rr,z,n=48)=>{const o=[];for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,q=z===undefined?P(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr):P(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,z);if(!q)return null;o.push(q)}return o};
+ const path=pts=>{ctx.moveTo(pts[0][0],pts[0][1]);for(const q of pts)ctx.lineTo(q[0],q[1])};
+ for(const r of(S.rbs||[])){const z=is3?r.lvl+0.15:undefined,o=ring(r.x,r.y,r.r,z),i=ring(r.x,r.y,r.island,z);if(!o||!i)continue;ctx.beginPath();path(o);path(i);ctx.fillStyle='rgba(55,60,68,.88)';ctx.fill('evenodd');ctx.strokeStyle='#ffd400';ctx.lineWidth=2;ctx.beginPath();path(o);ctx.stroke();ctx.strokeStyle='#fff';ctx.beginPath();path(i);ctx.stroke();
+  ctx.beginPath();path(ring(r.x,r.y,r.island,z===undefined?undefined:z+0.4));ctx.fillStyle='rgba(106,163,122,.9)';ctx.fill()}
+ if(rbp&&hover){const rr=Math.hypot(hover.x-rbp.x,hover.y-rbp.y),o=ring(rbp.x,rbp.y,Math.max(rr,1),is3?ground(rbp.x,rbp.y)+0.3:undefined);if(o){ctx.setLineDash([6,4]);ctx.strokeStyle='#ff2d3d';ctx.lineWidth=3;ctx.beginPath();path(o);ctx.stroke()}}ctx.restore()}
+function buildRb(){const side=$('side');let card=$('rcard');if(!card){card=document.createElement('div');card.className='card';card.id='rcard';side.insertBefore(card,$('legend'))}
+ card.innerHTML=`<h3>${L('الدوارات','Roundabouts')} <button class="b a" id="rbadd">${L('+ دوار','+ Add')}</button></h3><div id="rl"></div>`;$('rbadd').onclick=()=>setTool('rb');const rl=$('rl');
+ if(!S.rbs.length)rl.innerHTML=`<div class="foot">${L('الطرق ← إضافة دوار: اضغط المركز ثم نصف القطر.','Roads > Add Roundabout: click centre, then radius.')}</div>`;
+ S.rbs.forEach((r,i)=>{const it=document.createElement('div');it.className='item';it.innerHTML=`<b>${L('دوار','Roundabout')} ${i+1}</b> `;fld(it,L('نصف القطر (م)','Radius (m)'),r,'r',8,60,1);fld(it,L('عرض الحارة (م)','Carriageway (m)'),r,'w',4,12,0.5);fld(it,L('المنسوب','Level'),r,'lvl',-50,1000,0.05);
+  r.island=Math.max(1,r.r-r.w);const v=rbVol(r);const d=document.createElement('div');d.className='foot';d.textContent=L('حفر ','Cut ')+v.cut.toFixed(0)+' m³ · '+L('ردم ','Fill ')+v.fill.toFixed(0)+' m³ ('+L('بدون ميل جانبي','no batter')+')';it.appendChild(d);
+  const b=document.createElement('button');b.className='b d';b.textContent=L('حذف','Delete');b.onclick=()=>{S.rbs.splice(i,1);hist();build();refresh()};it.appendChild(b);rl.appendChild(it)})}
+const _bld3=build;build=function(){_bld3();buildRb()};
+// ---------- Side roads / T-junctions (secondary corridor on the main road; tie level from main road)
+function nearMain(p,toward){if(!R||!R.smp)return null;let b=null,bd=1e9,bi=0;R.smp.forEach((c,i)=>{const d=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd){bd=d;b=c;bi=i}});if(!b)return null;const a=R.smp[Math.max(0,bi-1)],c2=R.smp[Math.min(R.smp.length-1,bi+1)],tx=c2.x-a.x,ty=c2.y-a.y,tl=Math.hypot(tx,ty)||1;
+ const q=toward||p,o=(q.x-b.x)*(-b.ty)+(q.y-b.y)*b.tx,sd=o>=0?'L':'R',P=b.side[sd];
+ return{x:b.x,y:b.y,z:b.z,tx:tx/tl,ty:ty/tl,s:b.s,side:sd,hw:P.hw,ze:P.ze,xf:xfAt(b.s,sd),P,d:bd}}
+function retieSide(sd){if(sd.z0auto===false)return;const m=nearMain({x:sd.pts[0][0],y:sd.pts[0][1]},sd.pts[1]?{x:sd.pts[1][0],y:sd.pts[1][1]}:null);if(!m)return;let T=0;for(let i=1;i<sd.pts.length;i++)T+=Math.hypot(sd.pts[i][0]-sd.pts[i-1][0],sd.pts[i][1]-sd.pts[i-1][1]);
+ const start=m.hw,zE=sd.zEnd===null||sd.zEnd===undefined?ground(sd.pts[sd.pts.length-1][0],sd.pts[sd.pts.length-1][1]):sd.zEnd,eLv=m.ze;
+ sd.z0=+(T-start>1?(eLv*T-zE*start)/(T-start):eLv).toFixed(2)}
+function sideSamples(sd){const out=[];let cum=0;for(let i=1;i<sd.pts.length;i++){const a=sd.pts[i-1],b=sd.pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/2));for(let k=(i===1?0:1);k<=n;k++){const t=k/n;out.push({x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,s:cum+l*t})}cum+=l}
+ const tot=cum||1,ze=sd.zEnd===null||sd.zEnd===undefined?ground(sd.pts[sd.pts.length-1][0],sd.pts[sd.pts.length-1][1]):sd.zEnd;for(const o of out)o.z=sd.z0+(ze-sd.z0)*o.s/tot;
+ out.forEach((o,i)=>{const a=out[Math.max(0,i-1)],b=out[Math.min(out.length-1,i+1)],tx=b.x-a.x,ty=b.y-a.y,tl=Math.hypot(tx,ty)||1;o.nx=-ty/tl;o.ny=tx/tl});return{smp:out,total:tot,ze}}
+function sideVol(sd){const m=nearMain({x:sd.pts[0][0],y:sd.pts[0][1]},sd.pts[1]?{x:sd.pts[1][0],y:sd.pts[1][1]}:null),start=m?m.hw:0;const{smp}=sideSamples(sd),hw=sd.width/2,dx=0.25;let cut=0,fill=0,prev=null;
+ for(const o of smp){if(o.s<start){prev=null;continue}let ca=0,fa=0;for(const sg of[1,-1]){const ze=o.z-hw*sd.xf/100,ge=ground(o.x+sg*o.nx*hw,o.y+sg*o.ny*hw),dir=ge>ze?1:-1;
+  for(let off=dx/2;off<hw+40;off+=dx){const zz=off<=hw?o.z-off*sd.xf/100:ze+dir*(off-hw)/sd.n,g=ground(o.x+sg*o.nx*off,o.y+sg*o.ny*off);
+   if(off>hw&&(zz-g)*dir>=0)break;if(g>zz)ca+=(g-zz)*dx;else fa+=(zz-g)*dx}}
+  if(prev){const l=o.s-prev.s;cut+=(ca+prev.ca)/2*l;fill+=(fa+prev.fa)/2*l}prev={s:o.s,ca,fa}}return{cut,fill}}
+function sideDraw(ctx,P,is3){const S0=S.sides||[];ctx.save();
+ for(const sd of S0){const{smp}=sideSamples(sd),hw=sd.width/2,m=nearMain({x:sd.pts[0][0],y:sd.pts[0][1]},sd.pts[1]?{x:sd.pts[1][0],y:sd.pts[1][1]}:null);const z=o=>is3?o.z+0.12:undefined;
+  const start=m?m.hw:0;const use=smp.filter(o=>o.s>=start);
+  ctx.fillStyle='rgba(60,66,76,.92)';for(let i=1;i<use.length;i++){const a=use[i-1],b=use[i],pts=[P(a.x+a.nx*hw,a.y+a.ny*hw,z(a)),P(b.x+b.nx*hw,b.y+b.ny*hw,z(b)),P(b.x-b.nx*hw,b.y-b.ny*hw,z(b)),P(a.x-a.nx*hw,a.y-a.ny*hw,z(a))];if(pts.some(q=>!q))continue;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const q of pts)ctx.lineTo(q[0],q[1]);ctx.fill()}
+  ctx.strokeStyle='#f4f4f4';ctx.lineWidth=1.5;for(const sg of[1,-1]){ctx.beginPath();let f=true;for(const o of use){const q=P(o.x+sg*o.nx*hw,o.y+sg*o.ny*hw,z(o));if(!q)continue;if(f){ctx.moveTo(q[0],q[1]);f=false}else ctx.lineTo(q[0],q[1])}ctx.stroke()}
+  ctx.strokeStyle='#ffd166';ctx.setLineDash([8,6]);ctx.beginPath();f=true;for(const o of use){const q=P(o.x,o.y,z(o));if(!q)continue;if(f){ctx.moveTo(q[0],q[1]);f=false}else ctx.lineTo(q[0],q[1])}ctx.stroke();ctx.setLineDash([]);
+  if(m&&sd.rad>0){const d1x=smp[Math.min(3,smp.length-1)].x-m.x,d1y=smp[Math.min(3,smp.length-1)].y-m.y,dl=Math.hypot(d1x,d1y)||1,dx=d1x/dl,dy=d1y/dl;let nx=-m.ty,ny=m.tx;if(nx*dx+ny*dy<0){nx=-nx;ny=-ny}const px=-dy,py=dx,r=sd.rad,J={x:m.x,y:m.y},zz=is3?m.z+0.12:undefined;
+   for(const s of[1,-1]){const A=[[nx,ny,m.hw+r],[px,py,s*(hw+r)]],det=A[0][0]*A[1][1]-A[0][1]*A[1][0];if(Math.abs(det)<1e-3)continue;const cx=(A[0][2]*A[1][1]-A[0][1]*A[1][2])/det,cy=(A[0][0]*A[1][2]-A[0][2]*A[1][0])/det;const C={x:J.x+cx,y:J.y+cy},T1={x:C.x-nx*r,y:C.y-ny*r},T2={x:C.x-s*px*r,y:C.y-s*py*r};
+    const X0=[[nx,ny,m.hw],[px,py,s*hw]],dd=X0[0][0]*X0[1][1]-X0[0][1]*X0[1][0],Xx=J.x+(X0[0][2]*X0[1][1]-X0[0][1]*X0[1][2])/dd,Xy=J.y+(X0[0][0]*X0[1][2]-X0[0][2]*X0[1][0])/dd;
+    let a1=Math.atan2(T1.y-C.y,T1.x-C.x),a2=Math.atan2(T2.y-C.y,T2.x-C.x),da=a2-a1;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+    const arc=[];for(let k=0;k<=12;k++){const a=a1+da*k/12;arc.push(P(C.x+Math.cos(a)*r,C.y+Math.sin(a)*r,zz))}const xq=P(Xx,Xy,zz);if(arc.some(q=>!q)||!xq)continue;
+    ctx.fillStyle='rgba(60,66,76,.92)';ctx.beginPath();ctx.moveTo(xq[0],xq[1]);for(const q of arc)ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.fill();ctx.strokeStyle='#f4f4f4';ctx.lineWidth=2;ctx.beginPath();arc.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()}}}
+ ctx.restore()}
+function buildSide(){const side=$('side');let card=$('scard');if(!card){card=document.createElement('div');card.className='card';card.id='scard';side.insertBefore(card,$('legend'))}
+ card.innerHTML=`<h3>${L('طرق فرعية / تقاطعات','Side roads / junctions')} <button class="b a" id="sadd">${L('+ فرعي','+ Add')}</button></h3><div id="sl"></div>`;$('sadd').onclick=()=>setTool('side');const sl=$('sl');
+ if(!S.sides.length)sl.innerHTML=`<div class="foot">${L('الطرق ← طريق فرعي: أول نقطة على الطريق الرئيسي.','Roads > Side Road: first point on the main road.')}</div>`;
+ S.sides.forEach((sd,i)=>{const it=document.createElement('div');it.className='item';it.innerHTML=`<b>${L('فرعي','Side')} ${i+1}</b> `;
+  fld(it,L('العرض (م)','Width (m)'),sd,'width',3,14,0.5);fld(it,L('نصف قطر الكيرف (م)','Kerb radius (m)'),sd,'rad',0,25,1);fld(it,L('ميل عرضي %','Crossfall %'),sd,'xf',0,5,0.5);fld(it,L('ميل جانبي 1:n','Batter 1:n'),sd,'n',0.5,6,0.25);
+  fld(it,L('منسوب البداية','Start level'),(()=>{const o={};Object.defineProperty(o,'z0',{get(){return sd.z0},set(v){sd.z0=v;sd.z0auto=false}});return o})(),'z0',-50,1000,0.05);
+  const rt=document.createElement('button');rt.className='b';rt.textContent=(sd.z0auto===false?L('يدوي','Manual'):L('تلقائي','Auto'))+' · '+L('ربط بالحافة','Tie to edge');rt.title=L('تلقائي: منسوب البداية بيتبع حافة الطريق الرئيسي عند أي تعديل. يدوي: ثابت.','Auto: the start level follows the main road edge on any edit. Manual: fixed.');rt.onclick=()=>{sd.z0auto=true;hist();build();refresh()};it.appendChild(rt);
+  const ze=sideSamples(sd);sd.zEnd=sd.zEnd===null||sd.zEnd===undefined?null:sd.zEnd;fld(it,L('منسوب النهاية','End level'),(()=>{const o={v:+ze.ze.toFixed(2)};Object.defineProperty(o,'zEnd',{get(){return o.v},set(v){o.v=v;sd.zEnd=v}});return o})(),'zEnd',-50,1000,0.05);
+  const m=nearMain({x:sd.pts[0][0],y:sd.pts[0][1]},{x:sd.pts[1][0],y:sd.pts[1][1]});
+  if(m){const a1=Math.atan2(m.ty,m.tx),a2=Math.atan2(sd.pts[1][1]-sd.pts[0][1],sd.pts[1][0]-sd.pts[0][0]);let ang=Math.abs(a2-a1)*180/Math.PI;while(ang>180)ang-=360;ang=Math.abs(ang);if(ang>90)ang=180-ang;
+   const warn=ang<55?L(' · ⚠ زاوية حادة',' · ⚠ acute angle'):'';const se=Math.abs(m.xf)>S.xf+0.05?L(' · حافة بتدرج ميل',' · super-elevated edge'):'';
+   const j=document.createElement('div');j.className='foot';j.textContent=L('تقاطع عند محطة ','Junction at CH ')+m.s.toFixed(0)+' · '+(m.side==='L'?L('يسار','left'):L('يمين','right'))+' · '+L('زاوية ','angle ')+ang.toFixed(0)+'° · '+L('منسوب الحافة ','edge level ')+m.ze.toFixed(2)+warn+se;it.appendChild(j)}
+  const v=sideVol(sd),d=document.createElement('div');d.className='foot';d.textContent=L('الطول ','Length ')+ze.total.toFixed(0)+' m · '+L('حفر ','Cut ')+v.cut.toFixed(0)+' m³ · '+L('ردم ','Fill ')+v.fill.toFixed(0)+' m³';it.appendChild(d);
+  const b=document.createElement('button');b.className='b d';b.textContent=L('حذف','Delete');b.onclick=()=>{S.sides.splice(i,1);hist();build();refresh()};it.appendChild(b);sl.appendChild(it)})}
+const _bld4=build;build=function(){_bld4();buildSide()};
+
+// ---------- eraser + delete (v0.9)
+function dSeg(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1e-9;let t=((px-a[0])*dx+(py-a[1])*dy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(a[0]+t*dx),py-(a[1]+t*dy))}
+function dPoly(px,py,pts){let m=1e9;for(let i=0;i<pts.length-1;i++)m=Math.min(m,dSeg(px,py,pts[i],pts[i+1]));if(pts.length===1)m=Math.hypot(px-pts[0][0],py-pts[0][1]);return m}
+function delDrainNode(i){const D=S.drain;D.pipes=D.pipes.filter(p=>p.a!==i&&p.b!==i).map(p=>({...p,a:p.a>i?p.a-1:p.a,b:p.b>i?p.b-1:p.b}));D.nodes.splice(i,1);D.last=-1;S.dsel=-1}
+function eraseAt(p){const tol=Math.max(5,W/45);let best=null;const cand=(d,label,fn)=>{if(d<tol&&(!best||d<best.d))best={d,label,fn}};
+ if(S.pts.length>2)S.pts.forEach((q,i)=>cand(Math.hypot(q.x-p.x,q.y-p.y),L('نقطة طريق','Road point'),()=>{S.pts.splice(i,1);S.sel=0}));
+ S.drain.nodes.forEach((n,i)=>cand(Math.hypot(n.x-p.x,n.y-p.y),L('غرفة صرف','Chamber'),()=>delDrainNode(i)));
+ S.drain.pipes.forEach((q,i)=>{const A=S.drain.nodes[q.a],B=S.drain.nodes[q.b];if(A&&B)cand(dSeg(p.x,p.y,[A.x,A.y],[B.x,B.y])+0.5,L('ماسورة','Pipe'),()=>S.drain.pipes.splice(i,1))});
+ S.util.lines.forEach((l,i)=>cand(dPoly(p.x,p.y,l.pts)+0.5,L('خط خدمات','Service line'),()=>S.util.lines.splice(i,1)));
+ S.sides.forEach((s,i)=>cand(dPoly(p.x,p.y,s.pts)+0.5,L('طريق فرعي','Side road'),()=>S.sides.splice(i,1)));
+ S.rbs.forEach((r,i)=>{const d=Math.hypot(p.x-r.x,p.y-r.y);cand(Math.min(Math.abs(d-r.r),d<r.r*.35?0:1e9)+0.5,L('دوار','Roundabout'),()=>S.rbs.splice(i,1))});
+ if(!best){toast(L('مفيش عنصر هنا. قرّب واضغط على نقطة أو خط','Nothing here. Click closer on a point or line'));return}
+ best.fn();hist();build();refresh();toast(L('اتمسح: ','Deleted: ')+best.label+L(' (Ctrl+Z للتراجع',' (Ctrl+Z to undo)'))}
+function delSel(){if(tool==='erase')return;if(S.drain&&S.dsel>=0&&S.drain.nodes[S.dsel]){delDrainNode(S.dsel);hist();build();refresh();toast(L('اتمسحت الغرفة','Chamber deleted'));return}
+ if(S.pts.length>2&&S.pts[S.sel]){S.pts.splice(S.sel,1);S.sel=Math.max(0,S.sel-1);hist();build();refresh();toast(L('اتمسحت النقطة (Ctrl+Z للتراجع)','Point deleted (Ctrl+Z to undo)'))}else toast(L('الطريق محتاج نقطتين على الأقل','A road needs at least 2 points'))}
+
+// ---------- pavement layers card (v0.10)
+function defPave(){return[{n:'Wearing',na:'طبقة سطحية',t:5,on:1},{n:'Binder',na:'طبقة رابطة',t:7,on:1},{n:'Base',na:'أساس',t:20,on:1},{n:'Subbase',na:'أساس مساعد',t:25,on:1}]}
+function paveQ(){const len=(typeof R!=="undefined"&&R&&R.total)||0,w=(S.med||0)>0?S.width*2:S.width,rows=S.pave.map(l=>({l,a:l.on?len*w:0,v:l.on?len*w*l.t/100:0}));return{len,w,rows,tot:rows.reduce((s,r)=>s+r.v,0),th:S.pave.reduce((s,l)=>s+(l.on?l.t:0),0)}}
+function buildPave(){const side=$('side');if(!S.pave)S.pave=defPave();let card=$('pcard');if(!card){card=document.createElement('div');card.className='card';card.id='pcard';side.insertBefore(card,$('legend'))}
+ card.innerHTML=`<h3>${L('طبقات الرصف','Pavement layers')}</h3><div id="pl"></div>`;const pl=$('pl');
+ S.pave.forEach(l=>{const it=document.createElement('div');it.className='item';const ck=document.createElement('input');ck.type='checkbox';ck.checked=!!l.on;ck.onchange=()=>{l.on=ck.checked?1:0;hist();buildPave()};const b=document.createElement('b');b.textContent=L(l.na,l.n)+' ';it.appendChild(ck);it.appendChild(b);fld(it,L('السمك (سم)','Thickness (cm)'),l,'t',1,60,0.5);pl.appendChild(it)});
+ const q=paveQ(),d=document.createElement('div');d.className='foot';d.innerHTML=q.rows.map(r=>`${L(r.l.na,r.l.n)}: ${r.a.toFixed(0)} m² · ${r.v.toFixed(1)} m³`).join('<br>')+`<br><b>${L('الإجمالي','Total')}: ${q.th.toFixed(1)} cm · ${q.tot.toFixed(1)} m³</b><br>${L('محسوبة = الطول × عرض الرصف (الاتجاهين، بدون الجزيرة الوسطية) × السمك، من غير كيرف أو توسعات. تقدير مبدئي مش لحصر العقود.','= length × paved width (both carriageways, median excluded) × thickness, no kerbs or widening. Rough estimate, not for contract quantities.')}`;pl.appendChild(d)}
+const _bld5=build;build=function(){_bld5();buildPave()};
+// textured (sharp) satellite ground only when the view is idle; flat colours while moving
+let HQ=false,hqT=0;const _d3=draw3D;draw3D=function(){if(HQ){_d3();return}clearTimeout(hqT);_d3();if(TEXCV&&opt.mode==='imagery')hqT=setTimeout(()=>{HQ=true;try{_d3()}finally{HQ=false}},220)};
+// ---------- layout: dock bar, collapsible side cards, ribbon toggle (v0.11)
+(function(){const css=document.createElement('style');css.textContent=`
+#dockbar{flex:none;display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;background:#e9eef4;border-top:1px solid #d5dde6;user-select:none}
+#dockbar button{border:1px solid #bcc8d4;background:#fff;border-radius:6px;font-size:11.5px;padding:2px 9px;cursor:pointer;color:#0b2540}
+#dockbar button.on{background:#0b2540;color:#fff}
+#dockgrip{flex:1;height:18px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;touch-action:none}
+#dockgrip i{display:block;width:70px;height:5px;border-radius:3px;background:#9fb0c2}
+#side h3{cursor:pointer}#side h3::before{content:'▾ ';color:#6b7f95;font-size:11px}
+#side .card.col h3::before{content:'◂ '}#side .card.col>*:not(h3){display:none!important}
+body.noside #side{display:none}body.norib #ribbon{display:none}body.nobot #bottom{display:none}`;document.head.appendChild(css);
+const bar=document.createElement('div');bar.id='dockbar';const bt=$('bottom');bt.parentNode.insertBefore(bar,bt);
+const mk=(id,txt,fn)=>{const b=document.createElement('button');b.id=id;b.onclick=fn;b.textContent=txt;bar.appendChild(b);return b};
+const re=()=>{window.dispatchEvent(new Event('resize'));setTimeout(()=>{try{refresh()}catch(e){}},30)};
+const lab=()=>{$('dk1').textContent=(document.body.classList.contains('nobot')?'▴ ':'▾ ')+L('القطاعات والكميات','Sections & quantities');$('dk2').textContent=(document.body.classList.contains('noside')?'▸ ':'◂ ')+L('اللوحة الجانبية','Side panel');$('dk3').textContent=(document.body.classList.contains('norib')?'▾ ':'▴ ')+L('الشريط العلوي','Ribbon');$('dk4').textContent=L('وضع الرسم الكبير','Focus drawing')};
+mk('dk1','',()=>{document.body.classList.toggle('nobot');lab();re()});mk('dk2','',()=>{document.body.classList.toggle('noside');lab();re()});mk('dk3','',()=>{document.body.classList.toggle('norib');lab();re()});
+const grip=document.createElement('div');grip.id='dockgrip';grip.title=L('اسحب لتغيير الحجم','Drag to resize');grip.innerHTML='<i></i>';bar.appendChild(grip);
+mk('dk4','',()=>{const on=!(document.body.classList.contains('nobot')&&document.body.classList.contains('noside')&&document.body.classList.contains('norib'));['nobot','noside','norib'].forEach(c=>document.body.classList.toggle(c,on));lab();re()});
+let drag=null;grip.addEventListener('pointerdown',e=>{drag={y:e.clientY,h:bt.getBoundingClientRect().height};grip.setPointerCapture(e.pointerId);document.body.classList.remove('nobot')});
+grip.addEventListener('pointermove',e=>{if(!drag)return;const h=Math.max(70,Math.min(innerHeight*0.7,drag.h+(drag.y-e.clientY)));bt.style.height=h+'px';re()});
+grip.addEventListener('pointerup',e=>{drag=null;lab();re()});
+grip.addEventListener('dblclick',()=>{bt.style.height='';re()});
+lab();window.__lab=lab;
+// collapsible side cards
+const COLS=new Set();document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('#side h3');if(!h||e.target.closest('button'))return;const c=h.parentElement,k=h.textContent.trim().slice(0,12);c.classList.toggle('col');c.classList.contains('col')?COLS.add(k):COLS.delete(k)});
+window.__applyCols=()=>{document.querySelectorAll('#side .card').forEach(c=>{const h=c.querySelector('h3');if(h)c.classList.toggle('col',COLS.has(h.textContent.trim().slice(0,12)))})};
+if(innerHeight<700){bt.style.height='150px'}})();
+const _bld6=build;build=function(){_bld6();if(window.__applyCols)__applyCols()};
+// ---------- super-elevation + dual carriageway (v0.12), speed-based suggestion (v0.14)
+function suggestSups(){if(!R||!R.smp)return[];const sm=R.smp,n=sm.length,V=S.dspeed||60,fPct=15,thr=Math.max(S.xf,2)+0.4;if(n<9)return[];
+ const hd=i=>Math.atan2(sm[clamp(i,0,n-1)].ty,sm[clamp(i,0,n-1)].tx);const cur=new Array(n).fill(0);
+ for(let i=0;i<n;i++){const a=Math.max(0,i-4),b=Math.min(n-1,i+4);let dh=hd(b)-hd(a);while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;cur[i]=dh/Math.max(sm[b].s-sm[a].s,1e-6)}
+ const cs=cur.map((_,i)=>{let s=0,c=0;for(let k=Math.max(0,i-3);k<=Math.min(n-1,i+3);k++){s+=cur[k];c++}return s/c});
+ const need=i=>V*V*Math.abs(cs[i])/127*100-fPct;
+ const zones=[];let run=null;
+ for(let i=0;i<n;i++){if(i<7||i>n-8){if(run){zones.push(run);run=null}continue}const e=need(i);
+  if(e>thr){if(!run)run={i1:i,i2:i,e,sgn:Math.sign(cs[i])||1};else{run.i2=i;if(e>run.e)run.e=e}}
+  else if(run){zones.push(run);run=null}}
+ if(run)zones.push(run);
+ const out=[];
+ for(const z of zones){const s1=sm[z.i1].s,s2=sm[z.i2].s;if(s2-s1<20)continue;
+  const last=out[out.length-1];if(last&&s1-last.s2<10){last.s2=Math.round(s2);last.e=Math.max(last.e,z.e);continue}
+  out.push({dir:z.sgn>0?'L':'R',s1:Math.round(s1),s2:Math.round(s2),e:clamp(Math.ceil(z.e*2)/2,2,10),taper:0})}
+ for(const z of out)z.taper=clamp(Math.round((z.s2-z.s1)/3),5,60);
+ return out}
+function buildSup(){const side=$('side');if(!S.sups)S.sups=[];let card=$('supcard');if(!card){card=document.createElement('div');card.className='card';card.id='supcard';side.insertBefore(card,$('legend'))}
+ card.innerHTML=`<h3>${L('تدرج الميل العرضي + طريق مزدوج','Super-elevation + dual carriageway')}</h3><div id="supb"></div>`;const bx=$('supb');
+ const m=document.createElement('div');m.className='item';fld(m,L('عرض الجزيرة الوسطية (م)، 0=مفرد، ومعها العرض = كل اتجاه','Median width (m), 0 = single; with a median, Width = each carriageway'),S,'med',0,12,0.5);bx.appendChild(m);
+ const tot=Math.max(10,Math.round(R?R.total:W));
+ S.sups.forEach((z,i)=>{const it=document.createElement('div');it.className='item';sel(it,L('اتجاه المنحنى','Curve turns'),z,'dir',[['R',L('يمين','Right')],['L',L('يسار','Left')]]);fld(it,L('من محطة','From CH'),z,'s1',0,tot,1);fld(it,L('إلى محطة','To CH'),z,'s2',0,tot,1);fld(it,L('الميل الكامل %','Full e %'),z,'e',0,10,0.5);fld(it,L('تدرج (م)','Transition (m)'),z,'taper',0,60,1);
+  const b=document.createElement('button');b.className='b d';b.textContent=L('حذف','Delete');b.onclick=()=>{S.sups.splice(i,1);hist();build();refresh()};it.appendChild(b);bx.appendChild(it)});
+ const a=document.createElement('button');a.className='b a';a.id='addsup';a.textContent=L('+ تدرج ميل عرضي','+ Super-elevation');a.onclick=()=>{const t=Math.round(R.total);S.sups.push({dir:'R',s1:Math.round(t*.3),s2:Math.round(t*.6),e:6,taper:Math.max(5,Math.round(t*.08))});hist();build();refresh()};bx.appendChild(a);
+ const sr=document.createElement('div');sr.className='item';fld(sr,L('سرعة التصميم (كم/س)','Design speed (km/h)'),S,'dspeed',30,120,5);
+ const sg=document.createElement('button');sg.className='b';sg.id='sugsup';sg.textContent=L('اقتراح تلقائي من السرعة (يستبدل الحالية)','Auto-suggest from speed (replaces)');sg.onclick=()=>{const z=suggestSups();if(!z.length){toast(L('مفيش منحنيات محتاجة تدرج عند السرعة دي','No curves need super-elevation at this speed'));return}S.sups=z;hist();build();refresh();toast(L('اتضافت ','Added ')+z.length+L(' منطقة تدرج',' super-elevation zone(s)'))};sr.appendChild(sg);bx.appendChild(sr);
+ const d=document.createElement('div');d.className='foot';d.textContent=L('الجانب المنخفض (داخل المنحنى) ينزل بنسبة e والعالي يرتفع بنفس النسبة، والانتقال تدريجي. الجزيرة الوسطية مسطحة بمنسوب المحور ومستبعدة من كميات الحفر والردم والرصف (تبسيط). الاقتراح: e = V²/127R − 0.15 مقربة لأعلى بين 2 و10%، بدون التزام بكود تصميم معين.','Inner side falls at e, outer side rises at e, blended over the transition. The median is flat at centreline level and excluded from earthwork and pavement quantities (simplification). Suggestion: e = V²/127R − 0.15 rounded up, clamped 2-10%; not tied to any design code.');bx.appendChild(d)}
+const _bld10=build;build=function(){if(S.med==null)S.med=0;if(S.dspeed==null)S.dspeed=60;_bld10();buildSup()};
+// ---------- init
+(function(){if(!S.drain)S.drain={nodes:[],pipes:[],dia:300,grade:1,cover:0.9};if(!S.rbs)S.rbs=[];if(!S.sides)S.sides=[];if(!S.pave)S.pave=defPave();if(!S.util)S.util={lines:[],clash:0.3,rcover:0.6};chrome();build();hist();setView('3d');camReset();fitView();refresh();if(!hasSaved)openStart();else if(S.real){loadReal().then(()=>{compute();build();refresh()}).catch(()=>{})}})();
+</script></body></html>
