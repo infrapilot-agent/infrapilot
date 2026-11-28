@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>InfraPilot v0.22</title>
+<title>InfraPilot v0.23</title>
 <style>
 :root{--navy:#0b2540;--navy2:#13365c;--amber:#ffb703;--bg:#eef2f6;--cut:#e76f51;--fill:#2a9d8f;--ink:#12263a;--blue:#1677ff}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -447,7 +447,7 @@ function driveStop(){if(!DRV)return;DRV=null;const b=$('driv');if(b)b.classList.
 function chrome(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  $('top').innerHTML=`<svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#ffb703" stroke-width="3"/><path d="M20 6 L27 30 L20 25 L13 30 Z" fill="#ffb703"/></svg><h1>${L('منصة InfraPilot','InfraPilot Platform')}</h1>
- <button class="tb" id="bproj">${L('مشروع جديد','New project')}</button><span class="beta">${L('نسخة تجريبية','Prototype')} v0.22</span><span class="sp"></span>
+ <button class="tb" id="bproj">${L('مشروع جديد','New project')}</button><span class="beta">${L('نسخة تجريبية','Prototype')} v0.23</span><span class="sp"></span>
  <button class="tb ${viewMode==='3d'?'on':''}" data-v="3d">${L('لوحة 3D','3D canvas')}</button><button class="tb ${viewMode==='split'?'on':''}" data-v="split">${L('مقسوم','Split')}</button><button class="tb ${viewMode==='plan'?'on':''}" data-v="plan">${L('مسقط 2D','Plan 2D')}</button>
  <button class="tb" id="bsheet">${L('لوحة الطباعة (قريبًا)','Sheet (soon)')}</button><button class="tb" id="blim">${L('الحدود','Limits')}</button><button class="tb" id="blang">${lang==='ar'?'EN':'العربية'}</button><button class="tb" id="bside">☰</button>`;
  $('top').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
@@ -978,7 +978,7 @@ function buildSup(){const side=$('side');if(!S.sups)S.sups=[];let card=$('supcar
  const sg=document.createElement('button');sg.className='b';sg.id='sugsup';sg.textContent=L('اقتراح تلقائي من السرعة (يستبدل الحالية)','Auto-suggest from speed (replaces)');sg.onclick=()=>{const z=suggestSups();if(!z.length){toast(L('مفيش منحنيات محتاجة تدرج عند السرعة دي','No curves need super-elevation at this speed'));return}S.sups=z;hist();build();refresh();toast(L('اتضافت ','Added ')+z.length+L(' منطقة تدرج',' super-elevation zone(s)'))};sr.appendChild(sg);bx.appendChild(sr);
  const d=document.createElement('div');d.className='foot';d.textContent=L('الجانب المنخفض (داخل المنحنى) ينزل بنسبة e والعالي يرتفع بنفس النسبة، والانتقال تدريجي. الجزيرة الوسطية مسطحة بمنسوب المحور ومستبعدة من كميات الحفر والردم والرصف (تبسيط). الاقتراح: e = V²/127R − 0.15 مقربة لأعلى بين 2 و10%، بدون التزام بكود تصميم معين.','Inner side falls at e, outer side rises at e, blended over the transition. The median is flat at centreline level and excluded from earthwork and pavement quantities (simplification). Suggestion: e = V²/127R − 0.15 rounded up, clamped 2-10%; not tied to any design code.');bx.appendChild(d)}
 const _bld10=build;build=function(){if(S.med==null)S.med=0;if(S.dspeed==null)S.dspeed=60;_bld10();buildSup()};
-// ---------- vertical curves (v0.22): parabolic curves at PVIs, AASHTO min K (Green Book Tables 3-34/3-36, metric)
+// ---------- vertical curves (v0.23): parabolic curves at PVIs, AASHTO min K (Green Book Tables 3-34/3-36, metric)
 const VK_SP=[20,30,40,50,60,70,80,90,100,110,120,130],VK_CR=[1,2,4,7,11,17,26,39,52,74,95,124],VK_SG=[3,6,9,13,18,23,30,38,45,55,63,73];
 function vkMin(type){const sp=S.dspeed||60;let bi=0,bd=1e9;VK_SP.forEach((v,i)=>{const d=Math.abs(v-sp);if(d<bd){bd=d;bi=i}});return(type==='crest'?VK_CR:VK_SG)[bi]}
 function pviStations(){const P=S.pts,n=P.length,m=n>2?10:1;const g=i=>P[clamp(i,0,n-1)];const D=densify();let cum=0;const cs=[0];for(let i=0;i<D.length-1;i++){cum+=Math.hypot(D[i+1].x-D[i].x,D[i+1].y-D[i].y);cs.push(cum)}return P.map((p,i)=>cs[Math.min(i*m,cs.length-1)])}
@@ -1006,6 +1006,32 @@ function buildVC(){const side=$('side');let card=$('vccard');if(!card){card=docu
   if(S.vcMode==='manual'){const r=document.createElement('div');r.className='row';r.innerHTML=`<label>L (m)</label><input type="number" min="0" max="2000" step="5" value="${+S.pts[k.i].vc||0}">`;r.querySelector('input').onchange=e=>{S.pts[k.i].vc=Math.max(0,+e.target.value||0);hist();build();refresh()};it.appendChild(r)}t.appendChild(it)});
  if(!cc.cv.length)t.innerHTML=`<div class="foot">${L('محتاج 3 نقط على الأقل.','Needs at least 3 points.')}</div>`}
 const _bld11=build;build=function(){_bld11();buildVC()};
+// ---------- design codes (v0.23). Every value carries its source; null/UNV = not verified, never guessed.
+const SHC_SRC='Saudi Highway Code SHC 301 (RGA/MoT, 2023, 1st ed.), rga.gov.sa/RGACode_en.html';
+const SHC_K={20:[1,2],30:[2,5],40:[4,8],50:[6,12],60:[11,17],70:[17,23],80:[26,29],90:[39,38],100:[52,45],110:[74,54],120:[95,63],130:[123,73],140:[161,84]};
+const SHC_G={20:[10,16],30:[9,14],40:[8,12],50:[7,10],60:[6,8],70:[5,6],80:[4,5],90:[3.5,5],100:[3,5],110:[2.5,4.5]};
+const CODES={
+ none:{name:L2('بدون كود (يدوي)','No code (manual)'),src:'',rows:[]},
+ shc:{name:L2('الكود السعودي SHC 301 (2023)','Saudi Highway Code SHC 301 (2023)'),src:SHC_SRC,width:7.3,xf:2.5,
+  rows:[['Traveled way (2 lanes)','7.30 m (6.60 m for locals)','SHC 301 s4 cross-section text'],['Lane width','3.65 m desirable, 3.30 m acceptable in constrained areas','SHC 301 s4 cross-section text'],['Normal crossfall','2.0 %, preferably 2.5 %','SHC 301 ch.5-6 (tangent cross-slope)'],['Max superelevation','12.0 %','SHC 301 table titles (max e = 12.0 %)'],['Outside shoulder (rural, plain)','Locals 2.00 m, Collectors/Arterials 2.50 m, Freeways 3.00 m desirable','SHC 301 Table 4-23'],['Min sag/crest K, max grade','by design speed, see below','SHC 301 Tables 4-18, 4-17']]},
+ aashto:{name:L2('AASHTO Green Book (متري)','AASHTO Green Book (metric)'),src:'AASHTO A Policy on Geometric Design of Highways and Streets, Tables 3-34 and 3-36 (as published at epg.modot.org)',
+  rows:[['Min K crest/sag (SSD)','by design speed, see below','Green Book Tables 3-34, 3-36'],['Lane width, crossfall, max grade, shoulders','UNVERIFIED in this build: not entered, set manually','not read from a source yet']]}};
+function L2(a,b){return lang==='ar'?a:b}
+const _vk12=vkMin;vkMin=function(type){const sp=S.dspeed||60;if(S.code==='shc'){const ks=Object.keys(SHC_K).map(Number);let b=ks[0];ks.forEach(k=>{if(Math.abs(k-sp)<Math.abs(b-sp))b=k});return SHC_K[b][type==='crest'?0:1]}return _vk12(type)};
+function codeMaxGrade(){if(S.code!=='shc')return null;const sp=S.dspeed||60;const ks=Object.keys(SHC_G).map(Number);if(sp>110)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(k-sp)<Math.abs(b-sp))b=k});return SHC_G[b]}
+function buildCode(){const side=$('side');let card=$('codecard');if(!card){card=document.createElement('div');card.className='card';card.id='codecard';side.insertBefore(card,$('vccard')||$('legend'))}
+ if(!S.code)S.code='none';const c=CODES[S.code];
+ card.innerHTML=`<h3>${L('كود التصميم','Design code')}</h3><div class="row"><label>${L('الكود','Code')}</label><select id="cdsel">${Object.keys(CODES).map(k=>`<option value="${k}">${CODES[k].name}</option>`).join('')}</select></div><div class="row"><label>${L('سرعة التصميم km/h','Design speed km/h')}</label><select id="cdsp">${[20,30,40,50,60,70,80,90,100,110,120,130].map(v=>`<option value="${v}">${v}</option>`).join('')}</select></div><div id="cdt"></div>`;
+ $('cdsel').value=S.code;$('cdsp').value=String(S.dspeed||60);
+ $('cdsel').onchange=e=>{S.code=e.target.value;const p=CODES[S.code];if(p.width){S.width=p.width;S.xf=p.xf}hist();build();refresh()};
+ $('cdsp').onchange=e=>{S.dspeed=+e.target.value;hist();build();refresh()};
+ let h='';if(c.rows.length){h+='<table class="sc" dir="ltr" style="font-size:11px;direction:ltr">'+c.rows.map(r=>`<tr><td><b>${r[0]}</b></td><td style="text-align:start">${r[1]}</td><td style="text-align:start;color:#667">${r[2]}</td></tr>`).join('')+'</table>';
+  const kc=vkMin('crest'),ks=vkMin('sag'),g=codeMaxGrade();h+=`<div class="kv"><span>${L('أقل K قمة / وادي عند','Min K crest / sag at')} ${S.dspeed||60}</span><b>${kc} / ${ks}</b></div>`;
+  if(g)h+=`<div class="kv"><span>${L('أقصى ميل مرغوب / مسموح','Max grade desirable / allowable')}</span><b>${g[0]}% / ${g[1]}%</b></div>`;else if(S.code==='shc')h+=`<div class="foot">${L('الميل الأقصى غير مدخل لهذه السرعة (غير متحقق منه).','Max grade not entered for this speed (unverified).')}</div>`;
+  if(g&&R){let mx=0;const st=pviStations();for(let i=1;i<S.pts.length;i++){const d=st[i]-st[i-1];if(d>0)mx=Math.max(mx,Math.abs((S.pts[i].z-S.pts[i-1].z)/d*100))}h+=`<div class="kv"><span>${L('أعلى ميل في المشروع','Steepest grade in project')}</span><b style="color:${mx>g[1]?'#c1121f':mx>g[0]?'#b8860b':'#1b7f4c'}">${mx.toFixed(2)}%${mx>g[1]?' ⚠':''}</b></div>`}
+  h+=`<div class="foot">${L('المصدر: ','Source: ')}${c.src}<br>${L('القيم غير المدرجة غير متحقق منها ولم تُدخل. مش للتصميم النهائي.','Values not listed were not verified and are not entered. Not for final design.')}</div>`}
+ $('cdt').innerHTML=h}
+const _bld12=build;build=function(){_bld12();buildCode()};
 // ---------- init
 (function(){if(!S.drain)S.drain={nodes:[],pipes:[],dia:300,grade:1,cover:0.9};if(!S.rbs)S.rbs=[];if(!S.sides)S.sides=[];if(!S.pave)S.pave=defPave();if(!S.util)S.util={lines:[],clash:0.3,rcover:0.6};chrome();build();hist();setView('3d');camReset();fitView();refresh();if(!hasSaved)openStart();else if(S.real){loadReal().then(()=>{compute();build();refresh()}).catch(()=>{})}})();
 </script></body></html>
