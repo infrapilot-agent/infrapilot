@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>InfraPilot v0.24</title>
+<title>InfraPilot v0.25</title>
 <style>
 :root{--navy:#0b2540;--navy2:#13365c;--amber:#ffb703;--bg:#eef2f6;--cut:#e76f51;--fill:#2a9d8f;--ink:#12263a;--blue:#1677ff}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -271,7 +271,7 @@ function draw3D(){
  for(let k=0;k<sm.length-1;k++){const a=sm[k],b=sm[k+1];
   const e=(c,sd)=>{const P=c.side[sd];return pj(K,P.ex,P.ey,P.ze+0.05)};
   const cn=c=>pj(K,c.x,c.y,c.z+0.05);const t=(c,sd)=>{const P=c.side[sd];return pj(K,P.ex+P.nx*P.toe,P.ey+P.ny*P.toe,P.zt)};
-  const shade='#3d424a',mm=(S.med||0)/2;
+  const tnv=Math.round(61+4*Math.sin(k*0.37)+2*Math.sin(k*1.3)+(hash(k,3)-.5)*2),shade=S.gfx===false?'#3d424a':'rgb('+tnv+','+(tnv+4)+','+(tnv+11)+')',mm=(S.med||0)/2;
   const md=(c,sd)=>{const P=c.side[sd];return pj(K,c.x+P.nx*mm,c.y+P.ny*mm,c.z+0.05)};
   if(mm>0){road(e(a,'L'),e(b,'L'),md(b,'L'),md(a,'L'),shade,1.5);road(md(a,'L'),md(b,'L'),cn(b),cn(a),'#c9b489',1.5);
    road(cn(a),cn(b),md(b,'R'),md(a,'R'),'#c9b489',1.5);road(md(a,'R'),md(b,'R'),e(b,'R'),e(a,'R'),shade,1.5);
@@ -281,6 +281,7 @@ function draw3D(){
    road(ko(a),ko(b),kt(b),kt(a),'#8f969e',1.7);road(kt(a),kt(b),ki(b),ki(a),'#c9ced6',1.7)}}
   if((S.foot||0)>0)for(const sd of['L','R']){const fo=c=>{const P=c.side[sd];return pj(K,P.ex+P.nx*.25,P.ey+P.ny*.25,P.ze+S.kerb+0.05)},fi=c=>{const P=c.side[sd];return pj(K,P.ex+P.nx*(.25+S.foot),P.ey+P.ny*(.25+S.foot),P.ze+S.kerb+0.05)};
    road(fo(a),fo(b),fi(b),fi(a),'#dde2e8',1.6)}
+  if(S.gfx!==false){window.__ao3d=(window.__ao3d||0)+1;const o0=S.kerb>0?0.25+(S.foot||0):0.02;for(const sd of['L','R']){const ao=(c,o)=>{const P=c.side[sd];return pj(K,P.ex+P.nx*o,P.ey+P.ny*o,P.ze+0.04)};road(ao(a,o0),ao(b,o0),ao(b,o0+1.3),ao(a,o0+1.3),'rgba(15,20,30,0.22)',0.9)}}
   for(const sd of['L','R']){const sg=a.side[sd].sgn;road(e(a,sd),e(b,sd),t(b,sd),t(a,sd),sg>0?'#c68a58':'#66a077',0.8)}
   if(k%4<2){const p=cn(a),q=cn(b);if(p&&q)polys.push({d:(p[2]+q[2])/2-2,t:2,p:[p,q]})}
   for(const sd of['L','R']){const p=t(a,sd),q=t(b,sd);if(p&&q)polys.push({d:(p[2]+q[2])/2-1.2,t:2,p:[p,q],col:a.side[sd].sgn>0?'#8a4f22':'#2f6b45',lw:1.6});const p2=e(a,sd),q2=e(b,sd);if(p2&&q2)polys.push({d:(p2[2]+q2[2])/2-2.2,t:2,p:[p2,q2],col:'#f4f4f4',lw:1.1})}}
@@ -448,7 +449,7 @@ function driveStop(){if(!DRV)return;DRV=null;const b=$('driv');if(b)b.classList.
 function chrome(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  $('top').innerHTML=`<svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#ffb703" stroke-width="3"/><path d="M20 6 L27 30 L20 25 L13 30 Z" fill="#ffb703"/></svg><h1>${L('منصة InfraPilot','InfraPilot Platform')}</h1>
- <button class="tb" id="bproj">${L('مشروع جديد','New project')}</button><span class="beta">${L('نسخة تجريبية','Prototype')} v0.24</span><span class="sp"></span>
+ <button class="tb" id="bproj">${L('مشروع جديد','New project')}</button><span class="beta">${L('نسخة تجريبية','Prototype')} v0.25</span><span class="sp"></span>
  <button class="tb ${viewMode==='3d'?'on':''}" data-v="3d">${L('لوحة 3D','3D canvas')}</button><button class="tb ${viewMode==='split'?'on':''}" data-v="split">${L('مقسوم','Split')}</button><button class="tb ${viewMode==='plan'?'on':''}" data-v="plan">${L('مسقط 2D','Plan 2D')}</button>
  <button class="tb" id="bsheet">${L('لوحة الطباعة (قريبًا)','Sheet (soon)')}</button><button class="tb" id="blim">${L('الحدود','Limits')}</button><button class="tb" id="blang">${lang==='ar'?'EN':'العربية'}</button><button class="tb" id="bside">☰</button>`;
  $('top').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
@@ -979,7 +980,7 @@ function buildSup(){const side=$('side');if(!S.sups)S.sups=[];let card=$('supcar
  const sg=document.createElement('button');sg.className='b';sg.id='sugsup';sg.textContent=L('اقتراح تلقائي من السرعة (يستبدل الحالية)','Auto-suggest from speed (replaces)');sg.onclick=()=>{const z=suggestSups();if(!z.length){toast(L('مفيش منحنيات محتاجة تدرج عند السرعة دي','No curves need super-elevation at this speed'));return}S.sups=z;hist();build();refresh();toast(L('اتضافت ','Added ')+z.length+L(' منطقة تدرج',' super-elevation zone(s)'))};sr.appendChild(sg);bx.appendChild(sr);
  const d=document.createElement('div');d.className='foot';d.textContent=L('الجانب المنخفض (داخل المنحنى) ينزل بنسبة e والعالي يرتفع بنفس النسبة، والانتقال تدريجي. الجزيرة الوسطية مسطحة بمنسوب المحور ومستبعدة من كميات الحفر والردم والرصف (تبسيط). الاقتراح: e = V²/127R − 0.15 مقربة لأعلى بين 2 و10%، بدون التزام بكود تصميم معين.','Inner side falls at e, outer side rises at e, blended over the transition. The median is flat at centreline level and excluded from earthwork and pavement quantities (simplification). Suggestion: e = V²/127R − 0.15 rounded up, clamped 2-10%; not tied to any design code.');bx.appendChild(d)}
 const _bld10=build;build=function(){if(S.med==null)S.med=0;if(S.dspeed==null)S.dspeed=60;_bld10();buildSup()};
-// ---------- vertical curves (v0.24): parabolic curves at PVIs, AASHTO min K (Green Book Tables 3-34/3-36, metric)
+// ---------- vertical curves (v0.25): parabolic curves at PVIs, AASHTO min K (Green Book Tables 3-34/3-36, metric)
 const VK_SP=[20,30,40,50,60,70,80,90,100,110,120,130],VK_CR=[1,2,4,7,11,17,26,39,52,74,95,124],VK_SG=[3,6,9,13,18,23,30,38,45,55,63,73];
 function vkMin(type){const sp=S.dspeed||60;let bi=0,bd=1e9;VK_SP.forEach((v,i)=>{const d=Math.abs(v-sp);if(d<bd){bd=d;bi=i}});return(type==='crest'?VK_CR:VK_SG)[bi]}
 function pviStations(){const P=S.pts,n=P.length,m=n>2?10:1;const g=i=>P[clamp(i,0,n-1)];const D=densify();let cum=0;const cs=[0];for(let i=0;i<D.length-1;i++){cum+=Math.hypot(D[i+1].x-D[i].x,D[i+1].y-D[i].y);cs.push(cum)}return P.map((p,i)=>cs[Math.min(i*m,cs.length-1)])}
@@ -1007,7 +1008,7 @@ function buildVC(){const side=$('side');let card=$('vccard');if(!card){card=docu
   if(S.vcMode==='manual'){const r=document.createElement('div');r.className='row';r.innerHTML=`<label>L (m)</label><input type="number" min="0" max="2000" step="5" value="${+S.pts[k.i].vc||0}">`;r.querySelector('input').onchange=e=>{S.pts[k.i].vc=Math.max(0,+e.target.value||0);hist();build();refresh()};it.appendChild(r)}t.appendChild(it)});
  if(!cc.cv.length)t.innerHTML=`<div class="foot">${L('محتاج 3 نقط على الأقل.','Needs at least 3 points.')}</div>`}
 const _bld11=build;build=function(){_bld11();buildVC()};
-// ---------- design codes (v0.24). Every value carries its source; null/UNV = not verified, never guessed.
+// ---------- design codes (v0.25). Every value carries its source; null/UNV = not verified, never guessed.
 const SHC_SRC='Saudi Highway Code SHC 301 (RGA/MoT, 2023, 1st ed.), rga.gov.sa/RGACode_en.html';
 const SHC_K={20:[1,2],30:[2,5],40:[4,8],50:[6,12],60:[11,17],70:[17,23],80:[26,29],90:[39,38],100:[52,45],110:[74,54],120:[95,63],130:[123,73],140:[161,84]};
 const SHC_G={20:[10,16],30:[9,14],40:[8,12],50:[7,10],60:[6,8],70:[5,6],80:[4,5],90:[3.5,5],100:[3,5],110:[2.5,4.5]};
@@ -1033,6 +1034,25 @@ function buildCode(){const side=$('side');let card=$('codecard');if(!card){card=
   h+=`<div class="foot">${L('المصدر: ','Source: ')}${c.src}<br>${L('القيم غير المدرجة غير متحقق منها ولم تُدخل. مش للتصميم النهائي.','Values not listed were not verified and are not entered. Not for final design.')}</div>`}
  $('cdt').innerHTML=h}
 const _bld12=build;build=function(){_bld12();buildCode()};
+// ---------- graphics phase v0.25: plan sheet furniture, section grids + pavement layers, long-section grid
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+const _dp13=drawPlan;drawPlan=function(){_dp13();if(S.gfx===false)return;try{const d=window.devicePixelRatio||1,w=plan.width/d,h=plan.height/d;pc.save();pc.setTransform(d,0,0,d,0,0);pc.direction='ltr';
+ const L1=niceStep(130/sc),pxl=L1*sc,x0=w-pxl-40,y0=h-30;pc.fillStyle='rgba(255,255,255,.88)';pc.fillRect(x0-6,y0-16,pxl+60,34);pc.strokeStyle='#0b2540';pc.lineWidth=1;pc.strokeRect(x0,y0-4,pxl,6);pc.fillStyle='#0b2540';pc.fillRect(x0,y0-4,pxl/2,6);pc.font='bold 10px Tahoma';pc.textAlign='start';pc.fillText('0',x0-2,y0-8);pc.fillText(L1/2+'',x0+pxl/2-6,y0-8);pc.fillText(L1+' m',x0+pxl-8,y0-8);
+ const nx0=w-34,ny0=44;pc.fillStyle='rgba(255,255,255,.88)';pc.beginPath();pc.arc(nx0,ny0,22,0,7);pc.fill();pc.strokeStyle='#0b2540';pc.stroke();pc.fillStyle='#0b2540';pc.beginPath();pc.moveTo(nx0,ny0-17);pc.lineTo(nx0+7,ny0+9);pc.lineTo(nx0,ny0+4);pc.lineTo(nx0-7,ny0+9);pc.closePath();pc.fill();pc.font='bold 11px Tahoma';pc.textAlign='center';pc.fillText('N',nx0,ny0-20);pc.textAlign='start';pc.restore();window.__gfxPlan=(window.__gfxPlan||0)+1}catch(e){window.__gfxErr='plan '+e.message}};
+const PAVC=['#23272e','#3f444d','#8d8470','#b3a98f','#cfc5ad'];
+const _dxs13=drawXS;drawXS=function(){_dxs13();if(S.gfx===false)return;try{const cv=$('xs'),r=cv.getBoundingClientRect(),d=cv.width/Math.max(r.width,1),c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.direction='ltr';const w=r.width,h=r.height;
+ const k=clamp(Math.round(S.st/100*R.total/STEP),0,R.smp.length-1),cs=R.smp[k];const span=Math.max(cs.hwL+cs.side.L.toe,cs.hwR+cs.side.R.toe,15)+4;let lo=1e9,hi=-1e9;
+ for(let o=-span;o<=span;o+=0.5){const sd=o>=0?'L':'R',P=cs.side[sd],ao=Math.abs(o);const g=ground(cs.x+P.nx*ao,cs.y+P.ny*ao);const f=ao<=P.hw?rz(P,ao):(ao-P.hw<=P.toe?profileZ(ao-P.hw,P):g);lo=Math.min(lo,g,f);hi=Math.max(hi,g,f)}
+ const sx=w/(2*span),sy=(h-24)/Math.max(hi-lo,1);const px=o=>w/2+o*sx,py=z=>h-10-(z-lo)*sy;
+ c.save();const st=niceStep((hi-lo)/4);c.strokeStyle='rgba(100,116,139,.28)';c.lineWidth=.6;c.setLineDash([3,4]);c.fillStyle='#64748b';c.font='9px Tahoma';c.textAlign='start';
+ for(let z=Math.ceil(lo/st)*st;z<=hi;z+=st){const y=py(z);c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();c.fillText(z.toFixed(st<1?1:0),w-30,y-2)}c.setLineDash([]);
+ const P=cs.side.L,hw=Math.min(P.hw,cs.side.R.hw);let cum=0;(S.pave||[]).forEach((l,i)=>{if(!l.on)return;const t=l.t/100,d0=cum,d1=cum+t;cum=d1;c.fillStyle=PAVC[i%PAVC.length];c.beginPath();for(let o=-hw;o<=hw;o+=hw/8){const q=rz(P,Math.abs(o));o===-hw?c.moveTo(px(o),py(q-d0)):c.lineTo(px(o),py(q-d0))}for(let o=hw;o>=-hw-1e-6;o-=hw/8){c.lineTo(px(o),py(rz(P,Math.abs(o))-d1))}c.closePath();c.fill()});
+ if(cum>0){c.fillStyle='#456';c.font='9px Tahoma';c.fillText(L('طبقات الرصف ','Pavement ')+(cum*100).toFixed(0)+' cm',px(0)-30,Math.min(py(rz(P,0)-cum)+12,h-3))}
+ c.restore();window.__gfxXS=(window.__gfxXS||0)+1}catch(e){window.__gfxErr='xs '+e.message}};
+const _dls13=drawLS;drawLS=function(){_dls13();if(S.gfx===false)return;try{const cv=$('ls'),I=lsI;if(!I||!R)return;const d=cv.width/I.w,c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.save();c.font='9px Tahoma';c.textAlign='start';
+ const st=niceStep((I.hi-I.lo)/3);c.strokeStyle='rgba(100,116,139,.28)';c.lineWidth=.6;c.setLineDash([3,4]);c.fillStyle='#64748b';for(let z=Math.ceil(I.lo/st)*st;z<=I.hi;z+=st){const y=I.py(z);if(y<I.top||y>I.bot)continue;c.beginPath();c.moveTo(14,y);c.lineTo(I.w-14,y);c.stroke();c.fillText(z.toFixed(st<1?1:0),I.w-40,y-2)}
+ const ss=niceStep(R.total/8);c.setLineDash([]);c.strokeStyle='rgba(100,116,139,.5)';for(let s=0;s<=R.total;s+=ss){const x=I.px(s);c.beginPath();c.moveTo(x,I.bot);c.lineTo(x,I.bot-5);c.stroke();c.textAlign='center';c.fillText(Math.round(s)+'',x,I.bot-7)}
+ c.restore();window.__gfxLS=(window.__gfxLS||0)+1}catch(e){window.__gfxErr='ls '+e.message}};
 // ---------- init
 (function(){if(!S.drain)S.drain={nodes:[],pipes:[],dia:300,grade:1,cover:0.9};if(!S.rbs)S.rbs=[];if(!S.sides)S.sides=[];if(!S.pave)S.pave=defPave();if(!S.util)S.util={lines:[],clash:0.3,rcover:0.6};chrome();build();hist();setView('3d');camReset();fitView();refresh();if(!hasSaved)openStart();else if(S.real){loadReal().then(()=>{compute();build();refresh()}).catch(()=>{})}})();
 </script></body></html>
