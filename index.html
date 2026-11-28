@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>InfraPilot v0.25</title>
+<title>InfraPilot v0.26</title>
 <style>
 :root{--navy:#0b2540;--navy2:#13365c;--amber:#ffb703;--bg:#eef2f6;--cut:#e76f51;--fill:#2a9d8f;--ink:#12263a;--blue:#1677ff}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -278,7 +278,7 @@ function draw3D(){
    for(const sd of['L','R']){const p=md(a,sd),q=md(b,sd);if(p&&q)polys.push({d:(p[2]+q[2])/2-2.1,t:2,p:[p,q],col:'#d4a017',lw:1.2})}}
   else{road(e(a,'L'),e(b,'L'),cn(b),cn(a),shade,1.5);road(cn(a),cn(b),e(b,'R'),e(a,'R'),shade,1.5)}
   if(S.kerb>0){window.__kerb3d=(window.__kerb3d||0)+1;for(const sd of['L','R']){const ko=c=>{const P=c.side[sd];return pj(K,P.ex,P.ey,P.ze+0.05)},kt=c=>{const P=c.side[sd];return pj(K,P.ex,P.ey,P.ze+S.kerb+0.05)},ki=c=>{const P=c.side[sd];return pj(K,P.ex+P.nx*.25,P.ey+P.ny*.25,P.ze+S.kerb+0.05)};
-   road(ko(a),ko(b),kt(b),kt(a),'#8f969e',1.7);road(kt(a),kt(b),ki(b),ki(a),'#c9ced6',1.7)}}
+   road(ko(a),ko(b),kt(b),kt(a),S.gfx===false?'#8f969e':(sd==='L'?'#7d858e':'#a3aab2'),1.7);if(S.gfx!==false){const p=ko(a),q=ko(b);if(p&&q)polys.push({d:(p[2]+q[2])/2-2.0,t:2,p:[p,q],col:'#4a5058',lw:1})}road(kt(a),kt(b),ki(b),ki(a),'#c9ced6',1.7)}}
   if((S.foot||0)>0)for(const sd of['L','R']){const fo=c=>{const P=c.side[sd];return pj(K,P.ex+P.nx*.25,P.ey+P.ny*.25,P.ze+S.kerb+0.05)},fi=c=>{const P=c.side[sd];return pj(K,P.ex+P.nx*(.25+S.foot),P.ey+P.ny*(.25+S.foot),P.ze+S.kerb+0.05)};
    road(fo(a),fo(b),fi(b),fi(a),'#dde2e8',1.6)}
   if(S.gfx!==false){window.__ao3d=(window.__ao3d||0)+1;const o0=S.kerb>0?0.25+(S.foot||0):0.02;for(const sd of['L','R']){const ao=(c,o)=>{const P=c.side[sd];return pj(K,P.ex+P.nx*o,P.ey+P.ny*o,P.ze+0.04)};road(ao(a,o0),ao(b,o0),ao(b,o0+1.3),ao(a,o0+1.3),'rgba(15,20,30,0.22)',0.9)}}
@@ -290,7 +290,7 @@ function draw3D(){
  const CIv=CI;
  for(const o of polys){
   if(o.t===0){const A=pv[o.a],B=pv[o.b],Cc=pv[o.c],D=pv[o.dd];const fa=f[o.a],fb=f[o.b],fc=f[o.c],fd=f[o.dd];const df=(fa+fb+fc+fd-g[o.a]-g[o.b]-g[o.c]-g[o.dd])/4;
-   const zx=((fb-fa)+(fc-fd))/(2*GS)*E,zy=((fd-fa)+(fc-fb))/(2*GS)*E;const nl=Math.hypot(zx,zy,1);const lt=(-zx*0.4+zy*0.5+0.77)/nl;let sh=0.6+0.4*clamp(lt,0,1);
+   const zx=((fb-fa)+(fc-fd))/(2*GS)*E,zy=((fd-fa)+(fc-fb))/(2*GS)*E;const nl=Math.hypot(zx,zy,1);const lt=(-zx*0.4+zy*0.5+0.77)/nl;let sh=S.gfx===false?0.6+0.4*clamp(lt,0,1):0.42+0.66*Math.pow(clamp(lt,0,1),0.85);window.__sun3d=(window.__sun3d||0)+1;
    const zm=(fa+fb+fc+fd)/4,tt=(zm-lo)/Math.max(hi-lo,1);let r,gg,b2;
    if(false){}
    else if(opt.mode==='grid'){r=240;gg=243;b2=246}
@@ -449,7 +449,7 @@ function driveStop(){if(!DRV)return;DRV=null;const b=$('driv');if(b)b.classList.
 function chrome(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  $('top').innerHTML=`<svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#ffb703" stroke-width="3"/><path d="M20 6 L27 30 L20 25 L13 30 Z" fill="#ffb703"/></svg><h1>${L('منصة InfraPilot','InfraPilot Platform')}</h1>
- <button class="tb" id="bproj">${L('مشروع جديد','New project')}</button><span class="beta">${L('نسخة تجريبية','Prototype')} v0.25</span><span class="sp"></span>
+ <button class="tb" id="bproj">${L('مشروع جديد','New project')}</button><span class="beta">${L('نسخة تجريبية','Prototype')} v0.26</span><span class="sp"></span>
  <button class="tb ${viewMode==='3d'?'on':''}" data-v="3d">${L('لوحة 3D','3D canvas')}</button><button class="tb ${viewMode==='split'?'on':''}" data-v="split">${L('مقسوم','Split')}</button><button class="tb ${viewMode==='plan'?'on':''}" data-v="plan">${L('مسقط 2D','Plan 2D')}</button>
  <button class="tb" id="bsheet">${L('لوحة الطباعة (قريبًا)','Sheet (soon)')}</button><button class="tb" id="blim">${L('الحدود','Limits')}</button><button class="tb" id="blang">${lang==='ar'?'EN':'العربية'}</button><button class="tb" id="bside">☰</button>`;
  $('top').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
@@ -980,7 +980,7 @@ function buildSup(){const side=$('side');if(!S.sups)S.sups=[];let card=$('supcar
  const sg=document.createElement('button');sg.className='b';sg.id='sugsup';sg.textContent=L('اقتراح تلقائي من السرعة (يستبدل الحالية)','Auto-suggest from speed (replaces)');sg.onclick=()=>{const z=suggestSups();if(!z.length){toast(L('مفيش منحنيات محتاجة تدرج عند السرعة دي','No curves need super-elevation at this speed'));return}S.sups=z;hist();build();refresh();toast(L('اتضافت ','Added ')+z.length+L(' منطقة تدرج',' super-elevation zone(s)'))};sr.appendChild(sg);bx.appendChild(sr);
  const d=document.createElement('div');d.className='foot';d.textContent=L('الجانب المنخفض (داخل المنحنى) ينزل بنسبة e والعالي يرتفع بنفس النسبة، والانتقال تدريجي. الجزيرة الوسطية مسطحة بمنسوب المحور ومستبعدة من كميات الحفر والردم والرصف (تبسيط). الاقتراح: e = V²/127R − 0.15 مقربة لأعلى بين 2 و10%، بدون التزام بكود تصميم معين.','Inner side falls at e, outer side rises at e, blended over the transition. The median is flat at centreline level and excluded from earthwork and pavement quantities (simplification). Suggestion: e = V²/127R − 0.15 rounded up, clamped 2-10%; not tied to any design code.');bx.appendChild(d)}
 const _bld10=build;build=function(){if(S.med==null)S.med=0;if(S.dspeed==null)S.dspeed=60;_bld10();buildSup()};
-// ---------- vertical curves (v0.25): parabolic curves at PVIs, AASHTO min K (Green Book Tables 3-34/3-36, metric)
+// ---------- vertical curves (v0.26): parabolic curves at PVIs, AASHTO min K (Green Book Tables 3-34/3-36, metric)
 const VK_SP=[20,30,40,50,60,70,80,90,100,110,120,130],VK_CR=[1,2,4,7,11,17,26,39,52,74,95,124],VK_SG=[3,6,9,13,18,23,30,38,45,55,63,73];
 function vkMin(type){const sp=S.dspeed||60;let bi=0,bd=1e9;VK_SP.forEach((v,i)=>{const d=Math.abs(v-sp);if(d<bd){bd=d;bi=i}});return(type==='crest'?VK_CR:VK_SG)[bi]}
 function pviStations(){const P=S.pts,n=P.length,m=n>2?10:1;const g=i=>P[clamp(i,0,n-1)];const D=densify();let cum=0;const cs=[0];for(let i=0;i<D.length-1;i++){cum+=Math.hypot(D[i+1].x-D[i].x,D[i+1].y-D[i].y);cs.push(cum)}return P.map((p,i)=>cs[Math.min(i*m,cs.length-1)])}
@@ -1008,7 +1008,7 @@ function buildVC(){const side=$('side');let card=$('vccard');if(!card){card=docu
   if(S.vcMode==='manual'){const r=document.createElement('div');r.className='row';r.innerHTML=`<label>L (m)</label><input type="number" min="0" max="2000" step="5" value="${+S.pts[k.i].vc||0}">`;r.querySelector('input').onchange=e=>{S.pts[k.i].vc=Math.max(0,+e.target.value||0);hist();build();refresh()};it.appendChild(r)}t.appendChild(it)});
  if(!cc.cv.length)t.innerHTML=`<div class="foot">${L('محتاج 3 نقط على الأقل.','Needs at least 3 points.')}</div>`}
 const _bld11=build;build=function(){_bld11();buildVC()};
-// ---------- design codes (v0.25). Every value carries its source; null/UNV = not verified, never guessed.
+// ---------- design codes (v0.26). Every value carries its source; null/UNV = not verified, never guessed.
 const SHC_SRC='Saudi Highway Code SHC 301 (RGA/MoT, 2023, 1st ed.), rga.gov.sa/RGACode_en.html';
 const SHC_K={20:[1,2],30:[2,5],40:[4,8],50:[6,12],60:[11,17],70:[17,23],80:[26,29],90:[39,38],100:[52,45],110:[74,54],120:[95,63],130:[123,73],140:[161,84]};
 const SHC_G={20:[10,16],30:[9,14],40:[8,12],50:[7,10],60:[6,8],70:[5,6],80:[4,5],90:[3.5,5],100:[3,5],110:[2.5,4.5]};
@@ -1034,7 +1034,7 @@ function buildCode(){const side=$('side');let card=$('codecard');if(!card){card=
   h+=`<div class="foot">${L('المصدر: ','Source: ')}${c.src}<br>${L('القيم غير المدرجة غير متحقق منها ولم تُدخل. مش للتصميم النهائي.','Values not listed were not verified and are not entered. Not for final design.')}</div>`}
  $('cdt').innerHTML=h}
 const _bld12=build;build=function(){_bld12();buildCode()};
-// ---------- graphics phase v0.25: plan sheet furniture, section grids + pavement layers, long-section grid
+// ---------- graphics phase v0.26: plan sheet furniture, section grids + pavement layers, long-section grid
 function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
 const _dp13=drawPlan;drawPlan=function(){_dp13();if(S.gfx===false)return;try{const d=window.devicePixelRatio||1,w=plan.width/d,h=plan.height/d;pc.save();pc.setTransform(d,0,0,d,0,0);pc.direction='ltr';
  const L1=niceStep(130/sc),pxl=L1*sc,x0=w-pxl-40,y0=h-30;pc.fillStyle='rgba(255,255,255,.88)';pc.fillRect(x0-6,y0-16,pxl+60,34);pc.strokeStyle='#0b2540';pc.lineWidth=1;pc.strokeRect(x0,y0-4,pxl,6);pc.fillStyle='#0b2540';pc.fillRect(x0,y0-4,pxl/2,6);pc.font='bold 10px Tahoma';pc.textAlign='start';pc.fillText('0',x0-2,y0-8);pc.fillText(L1/2+'',x0+pxl/2-6,y0-8);pc.fillText(L1+' m',x0+pxl-8,y0-8);
