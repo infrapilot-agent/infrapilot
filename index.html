@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>InfraPilot v0.21</title>
+<title>InfraPilot v0.22</title>
 <style>
 :root{--navy:#0b2540;--navy2:#13365c;--amber:#ffb703;--bg:#eef2f6;--cut:#e76f51;--fill:#2a9d8f;--ink:#12263a;--blue:#1677ff}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -447,7 +447,7 @@ function driveStop(){if(!DRV)return;DRV=null;const b=$('driv');if(b)b.classList.
 function chrome(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  $('top').innerHTML=`<svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#ffb703" stroke-width="3"/><path d="M20 6 L27 30 L20 25 L13 30 Z" fill="#ffb703"/></svg><h1>${L('منصة InfraPilot','InfraPilot Platform')}</h1>
- <button class="tb" id="bproj">${L('مشروع جديد','New project')}</button><span class="beta">${L('نسخة تجريبية','Prototype')} v0.21</span><span class="sp"></span>
+ <button class="tb" id="bproj">${L('مشروع جديد','New project')}</button><span class="beta">${L('نسخة تجريبية','Prototype')} v0.22</span><span class="sp"></span>
  <button class="tb ${viewMode==='3d'?'on':''}" data-v="3d">${L('لوحة 3D','3D canvas')}</button><button class="tb ${viewMode==='split'?'on':''}" data-v="split">${L('مقسوم','Split')}</button><button class="tb ${viewMode==='plan'?'on':''}" data-v="plan">${L('مسقط 2D','Plan 2D')}</button>
  <button class="tb" id="bsheet">${L('لوحة الطباعة (قريبًا)','Sheet (soon)')}</button><button class="tb" id="blim">${L('الحدود','Limits')}</button><button class="tb" id="blang">${lang==='ar'?'EN':'العربية'}</button><button class="tb" id="bside">☰</button>`;
  $('top').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
@@ -978,6 +978,34 @@ function buildSup(){const side=$('side');if(!S.sups)S.sups=[];let card=$('supcar
  const sg=document.createElement('button');sg.className='b';sg.id='sugsup';sg.textContent=L('اقتراح تلقائي من السرعة (يستبدل الحالية)','Auto-suggest from speed (replaces)');sg.onclick=()=>{const z=suggestSups();if(!z.length){toast(L('مفيش منحنيات محتاجة تدرج عند السرعة دي','No curves need super-elevation at this speed'));return}S.sups=z;hist();build();refresh();toast(L('اتضافت ','Added ')+z.length+L(' منطقة تدرج',' super-elevation zone(s)'))};sr.appendChild(sg);bx.appendChild(sr);
  const d=document.createElement('div');d.className='foot';d.textContent=L('الجانب المنخفض (داخل المنحنى) ينزل بنسبة e والعالي يرتفع بنفس النسبة، والانتقال تدريجي. الجزيرة الوسطية مسطحة بمنسوب المحور ومستبعدة من كميات الحفر والردم والرصف (تبسيط). الاقتراح: e = V²/127R − 0.15 مقربة لأعلى بين 2 و10%، بدون التزام بكود تصميم معين.','Inner side falls at e, outer side rises at e, blended over the transition. The median is flat at centreline level and excluded from earthwork and pavement quantities (simplification). Suggestion: e = V²/127R − 0.15 rounded up, clamped 2-10%; not tied to any design code.');bx.appendChild(d)}
 const _bld10=build;build=function(){if(S.med==null)S.med=0;if(S.dspeed==null)S.dspeed=60;_bld10();buildSup()};
+// ---------- vertical curves (v0.22): parabolic curves at PVIs, AASHTO min K (Green Book Tables 3-34/3-36, metric)
+const VK_SP=[20,30,40,50,60,70,80,90,100,110,120,130],VK_CR=[1,2,4,7,11,17,26,39,52,74,95,124],VK_SG=[3,6,9,13,18,23,30,38,45,55,63,73];
+function vkMin(type){const sp=S.dspeed||60;let bi=0,bd=1e9;VK_SP.forEach((v,i)=>{const d=Math.abs(v-sp);if(d<bd){bd=d;bi=i}});return(type==='crest'?VK_CR:VK_SG)[bi]}
+function pviStations(){const P=S.pts,n=P.length,m=n>2?10:1;const g=i=>P[clamp(i,0,n-1)];const D=densify();let cum=0;const cs=[0];for(let i=0;i<D.length-1;i++){cum+=Math.hypot(D[i+1].x-D[i].x,D[i+1].y-D[i].y);cs.push(cum)}return P.map((p,i)=>cs[Math.min(i*m,cs.length-1)])}
+function vcCalc(){const P=S.pts,n=P.length,st=pviStations(),out=[];if(S.vcOn===false)return{st,cv:[]};
+ for(let i=1;i<n-1;i++){const d1=st[i]-st[i-1],d2=st[i+1]-st[i];if(d1<1||d2<1)continue;const g1=(P[i].z-P[i-1].z)/d1,g2=(P[i+1].z-P[i].z)/d2,A=(g2-g1)*100;const type=A<0?'crest':'sag';const kmin=vkMin(type);
+  let Lc=S.vcMode==='manual'?(+P[i].vc||0):Math.abs(A)*(+S.vcK||kmin);Lc=Math.max(0,Lc);Lc=Math.min(Lc,2*Math.min(d1,d2)*0.98);
+  out.push({i,s:st[i],z:P[i].z,g1,g2,A,type,kmin,L:Lc,K:Math.abs(A)>1e-6?Lc/Math.abs(A):0,ok:Math.abs(A)<0.05||Lc/Math.abs(A)>=kmin-1e-6})}
+ for(let k=0;k+1<out.length;k++){const a=out[k],b=out[k+1],d=b.s-a.s,h=a.L/2+b.L/2;if(h>d*0.999&&h>0){const f=d*0.999/h;a.L*=f;b.L*=f}}
+ out.forEach(c=>{c.K=Math.abs(c.A)>1e-6?c.L/Math.abs(c.A):0;c.ok=Math.abs(c.A)<0.05||c.K>=c.kmin-1e-6});
+ return{st,cv:out}}
+function vcZ(s,info){const{st,cv,P}=info;const n=P.length;
+ for(const c of cv){if(c.L>0&&s>=c.s-c.L/2&&s<=c.s+c.L/2){const x=s-(c.s-c.L/2);return c.z-c.g1*c.L/2+c.g1*x+(c.g2-c.g1)/(2*c.L)*x*x}}
+ let i=0;while(i<n-2&&s>st[i+1])i++;const d=st[i+1]-st[i]||1;return P[i].z+(P[i+1].z-P[i].z)*clamp((s-st[i])/d,0,1)}
+const _smp11=sample;sample=function(){const r=_smp11();try{const cc=vcCalc();if(!cc.cv.length||!cc.cv.some(c=>c.L>0)){window.__vc=0;return r}const info={st:cc.st,cv:cc.cv,P:S.pts};r.smp.forEach(p=>{p.z=vcZ(p.s,info)});window.__vc=cc.cv.length}catch(e){window.__vcErr=e.message}return r};
+const _dls11=drawLS;drawLS=function(){_dls11();try{const cv=$('ls'),I=lsI;if(!I||!R)return;const d=cv.width/I.w,c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);const cc=vcCalc();c.save();c.lineWidth=1;c.setLineDash([5,4]);c.strokeStyle='#e76f51';const P=S.pts;for(let i=0;i<P.length-1;i++){c.beginPath();c.moveTo(I.px(cc.st[i]),I.py(P[i].z));c.lineTo(I.px(cc.st[i+1]),I.py(P[i+1].z));c.stroke()}c.setLineDash([]);
+ cc.cv.forEach(k=>{if(k.L<=0)return;for(const e of[-1,1]){const s=k.s+e*k.L/2,x=I.px(s),y=I.py(vcZ(s,{st:cc.st,cv:cc.cv,P}));c.strokeStyle='#e76f51';c.lineWidth=2;c.beginPath();c.moveTo(x,y-7);c.lineTo(x,y+7);c.stroke()}
+  c.fillStyle=k.ok?'#1b7f4c':'#c1121f';c.font='bold 10px Tahoma';c.textAlign='center';c.fillText((k.type==='crest'?'▲':'▼')+' L='+k.L.toFixed(0)+' K='+k.K.toFixed(0),I.px(k.s),I.py(k.z)+(k.type==='crest'?-16:22));c.textAlign='start'});c.restore()}catch(e){window.__vcErr=e.message}};
+function buildVC(){const side=$('side');let card=$('vccard');if(!card){card=document.createElement('div');card.className='card';card.id='vccard';side.insertBefore(card,$('legend'))}
+ if(S.vcOn==null)S.vcOn=true;if(!S.vcMode)S.vcMode='auto';const cc=vcCalc();
+ card.innerHTML=`<h3>${L('المنحنيات الرأسية (قطاع طولي)','Vertical curves (profile)')}</h3><div class="row"><label>${L('تفعيل','Enabled')}</label><input type="checkbox" id="vcon"></div><div class="row"><label>${L('الطريقة','Mode')}</label><select id="vcm"><option value="auto">${L('تلقائي: K من السرعة','Auto: K from design speed')}</option><option value="manual">${L('يدوي: طول لكل PVI','Manual: length per PVI')}</option></select></div><div id="vcg"></div><div id="vct"></div><div class="foot">${L('منحنى قطع مكافئ، L = K × |A|. أقل K من AASHTO Green Book جدول 3-34 (قمة) و3-36 (وادي) بالوحدات المترية، مسافة الوقوف.','Parabolic curve, L = K x |A|. Min K from AASHTO Green Book Tables 3-34 (crest) and 3-36 (sag), metric, stopping sight distance.')}</div>`;
+ $('vcon').checked=S.vcOn!==false;$('vcon').onchange=e=>{S.vcOn=e.target.checked;hist();build();refresh()};$('vcm').value=S.vcMode;$('vcm').onchange=e=>{S.vcMode=e.target.value;hist();build();refresh()};
+ const g=$('vcg');const kc=vkMin('crest'),ks=vkMin('sag');
+ if(S.vcMode==='auto'){const r=document.createElement('div');r.className='row';r.innerHTML=`<label>K ${L('(0 = أقل K للسرعة)','(0 = min K for speed)')}</label><input type="number" id="vck" min="0" max="300" step="1" value="${+S.vcK||0}">`;g.appendChild(r);$('vck').onchange=e=>{S.vcK=Math.max(0,+e.target.value||0);hist();build();refresh()}}
+ const t=$('vct');cc.cv.forEach(k=>{const it=document.createElement('div');it.className='item';it.innerHTML=`<b>PVI ${k.i+1}</b> ${k.type==='crest'?'▲':'▼'} A=${k.A.toFixed(2)}% · ${L('أقل K','min K')} ${k.kmin} · K=${k.K.toFixed(1)} ${k.ok?'✓':'<span style="color:#c1121f">⚠ K&lt;min</span>'} · L=${k.L.toFixed(0)} m `;
+  if(S.vcMode==='manual'){const r=document.createElement('div');r.className='row';r.innerHTML=`<label>L (m)</label><input type="number" min="0" max="2000" step="5" value="${+S.pts[k.i].vc||0}">`;r.querySelector('input').onchange=e=>{S.pts[k.i].vc=Math.max(0,+e.target.value||0);hist();build();refresh()};it.appendChild(r)}t.appendChild(it)});
+ if(!cc.cv.length)t.innerHTML=`<div class="foot">${L('محتاج 3 نقط على الأقل.','Needs at least 3 points.')}</div>`}
+const _bld11=build;build=function(){_bld11();buildVC()};
 // ---------- init
 (function(){if(!S.drain)S.drain={nodes:[],pipes:[],dia:300,grade:1,cover:0.9};if(!S.rbs)S.rbs=[];if(!S.sides)S.sides=[];if(!S.pave)S.pave=defPave();if(!S.util)S.util={lines:[],clash:0.3,rcover:0.6};chrome();build();hist();setView('3d');camReset();fitView();refresh();if(!hasSaved)openStart();else if(S.real){loadReal().then(()=>{compute();build();refresh()}).catch(()=>{})}})();
 </script></body></html>
