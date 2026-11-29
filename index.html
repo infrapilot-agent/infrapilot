@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>InfraPilot v0.43</title>
+<title>InfraPilot v0.44</title>
 <style>
 :root{--navy:#0b2540;--navy2:#13365c;--amber:#ffb703;--bg:#eef2f6;--cut:#e76f51;--fill:#2a9d8f;--ink:#12263a;--blue:#1677ff}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -449,7 +449,7 @@ function driveStop(){if(!DRV)return;DRV=null;const b=$('driv');if(b)b.classList.
 function chrome(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  $('top').innerHTML=`<svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#ffb703" stroke-width="3"/><path d="M20 6 L27 30 L20 25 L13 30 Z" fill="#ffb703"/></svg><h1>${L('منصة InfraPilot','InfraPilot Platform')}</h1>
- <button class="tb" id="bproj">${L('مشروع جديد','New project')}</button><span class="beta">${L('نسخة تجريبية','Prototype')} v0.43</span><span class="sp"></span>
+ <button class="tb" id="bproj">${L('مشروع جديد','New project')}</button><span class="beta">${L('نسخة تجريبية','Prototype')} v0.44</span><span class="sp"></span>
  <button class="tb ${viewMode==='3d'?'on':''}" data-v="3d">${L('لوحة 3D','3D canvas')}</button><button class="tb ${viewMode==='split'?'on':''}" data-v="split">${L('مقسوم','Split')}</button><button class="tb ${viewMode==='plan'?'on':''}" data-v="plan">${L('مسقط 2D','Plan 2D')}</button>
  <button class="tb" id="bsheet">${L('لوحة الطباعة (قريبًا)','Sheet (soon)')}</button><button class="tb" id="blim">${L('الحدود','Limits')}</button><button class="tb" id="blang">${lang==='ar'?'EN':'العربية'}</button><button class="tb" id="bside">☰</button>`;
  $('top').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
@@ -980,7 +980,7 @@ function buildSup(){const side=$('side');if(!S.sups)S.sups=[];let card=$('supcar
  const sg=document.createElement('button');sg.className='b';sg.id='sugsup';sg.textContent=L('اقتراح تلقائي من السرعة (يستبدل الحالية)','Auto-suggest from speed (replaces)');sg.onclick=()=>{const z=suggestSups();if(!z.length){toast(L('مفيش منحنيات محتاجة تدرج عند السرعة دي','No curves need super-elevation at this speed'));return}S.sups=z;hist();build();refresh();toast(L('اتضافت ','Added ')+z.length+L(' منطقة تدرج',' super-elevation zone(s)'))};sr.appendChild(sg);bx.appendChild(sr);
  const d=document.createElement('div');d.className='foot';d.textContent=L('الجانب المنخفض (داخل المنحنى) ينزل بنسبة e والعالي يرتفع بنفس النسبة، والانتقال تدريجي. الجزيرة الوسطية مسطحة بمنسوب المحور ومستبعدة من كميات الحفر والردم والرصف (تبسيط). الاقتراح: e = V²/127R − 0.15 مقربة لأعلى بين 2 و10%، بدون التزام بكود تصميم معين.','Inner side falls at e, outer side rises at e, blended over the transition. The median is flat at centreline level and excluded from earthwork and pavement quantities (simplification). Suggestion: e = V²/127R − 0.15 rounded up, clamped 2-10%; not tied to any design code.');bx.appendChild(d)}
 const _bld10=build;build=function(){if(S.med==null)S.med=0;if(S.dspeed==null)S.dspeed=60;_bld10();buildSup()};
-// ---------- vertical curves (v0.43): parabolic curves at PVIs, AASHTO min K (Green Book Tables 3-34/3-36, metric)
+// ---------- vertical curves (v0.44): parabolic curves at PVIs, AASHTO min K (Green Book Tables 3-34/3-36, metric)
 const VK_SP=[20,30,40,50,60,70,80,90,100,110,120,130],VK_CR=[1,2,4,7,11,17,26,39,52,74,95,124],VK_SG=[3,6,9,13,18,23,30,38,45,55,63,73];
 function vkMin(type){const sp=S.dspeed||60;let bi=0,bd=1e9;VK_SP.forEach((v,i)=>{const d=Math.abs(v-sp);if(d<bd){bd=d;bi=i}});return(type==='crest'?VK_CR:VK_SG)[bi]}
 function pviStations(){const P=S.pts,n=P.length,m=n>2?10:1;const g=i=>P[clamp(i,0,n-1)];const D=densify();let cum=0;const cs=[0];for(let i=0;i<D.length-1;i++){cum+=Math.hypot(D[i+1].x-D[i].x,D[i+1].y-D[i].y);cs.push(cum)}return P.map((p,i)=>cs[Math.min(i*m,cs.length-1)])}
@@ -1008,7 +1008,7 @@ function buildVC(){const side=$('side');let card=$('vccard');if(!card){card=docu
   if(S.vcMode==='manual'){const r=document.createElement('div');r.className='row';r.innerHTML=`<label>L (m)</label><input type="number" min="0" max="2000" step="5" value="${+S.pts[k.i].vc||0}">`;r.querySelector('input').onchange=e=>{S.pts[k.i].vc=Math.max(0,+e.target.value||0);hist();build();refresh()};it.appendChild(r)}t.appendChild(it)});
  if(!cc.cv.length)t.innerHTML=`<div class="foot">${L('محتاج 3 نقط على الأقل.','Needs at least 3 points.')}</div>`}
 const _bld11=build;build=function(){_bld11();buildVC()};
-// ---------- design codes (v0.43). Every value carries its source; null/UNV = not verified, never guessed.
+// ---------- design codes (v0.44). Every value carries its source; null/UNV = not verified, never guessed.
 const SHC_SRC='Saudi Highway Code SHC 301 (RGA/MoT, 2023, 1st ed.), rga.gov.sa/RGACode_en.html';
 const SHC_K={20:[1,2],30:[2,5],40:[4,8],50:[6,12],60:[11,17],70:[17,23],80:[26,29],90:[39,38],100:[52,45],110:[74,54],120:[95,63],130:[123,73],140:[161,84]};
 const SHC_G={20:[10,16],30:[9,14],40:[8,12],50:[7,10],60:[6,8],70:[5,6],80:[4,5],90:[3.5,5],100:[3,5],110:[2.5,4.5]};
@@ -1034,7 +1034,7 @@ function buildCode(){const side=$('side');let card=$('codecard');if(!card){card=
   h+=`<div class="foot">${L('المصدر: ','Source: ')}${c.src}<br>${L('القيم غير المدرجة غير متحقق منها ولم تُدخل. مش للتصميم النهائي.','Values not listed were not verified and are not entered. Not for final design.')}</div>`}
  $('cdt').innerHTML=h}
 const _bld12=build;build=function(){_bld12();buildCode()};
-// ---------- graphics phase v0.43: plan sheet furniture, section grids + pavement layers, long-section grid
+// ---------- graphics phase v0.44: plan sheet furniture, section grids + pavement layers, long-section grid
 function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
 const _dp13=drawPlan;drawPlan=function(){_dp13();if(S.gfx===false)return;try{const d=window.devicePixelRatio||1,w=plan.width/d,h=plan.height/d;pc.save();pc.setTransform(d,0,0,d,0,0);pc.direction='ltr';
  const L1=niceStep(130/sc),pxl=L1*sc,x0=w-pxl-40,y0=h-30;pc.fillStyle='rgba(255,255,255,.88)';pc.fillRect(x0-6,y0-16,pxl+60,34);pc.strokeStyle='#0b2540';pc.lineWidth=1;pc.strokeRect(x0,y0-4,pxl,6);pc.fillStyle='#0b2540';pc.fillRect(x0,y0-4,pxl/2,6);pc.font='bold 10px Tahoma';pc.textAlign='start';pc.fillText('0',x0-2,y0-8);pc.fillText(L1/2+'',x0+pxl/2-6,y0-8);pc.fillText(L1+' m',x0+pxl-8,y0-8);
@@ -1053,22 +1053,22 @@ const _dls13=drawLS;drawLS=function(){_dls13();if(S.gfx===false)return;try{const
  const st=niceStep((I.hi-I.lo)/3);c.strokeStyle='rgba(100,116,139,.28)';c.lineWidth=.6;c.setLineDash([3,4]);c.fillStyle='#64748b';for(let z=Math.ceil(I.lo/st)*st;z<=I.hi;z+=st){const y=I.py(z);if(y<I.top||y>I.bot)continue;c.beginPath();c.moveTo(14,y);c.lineTo(I.w-14,y);c.stroke();c.fillText(z.toFixed(st<1?1:0),I.w-40,y-2)}
  const ss=niceStep(R.total/8);c.setLineDash([]);c.strokeStyle='rgba(100,116,139,.5)';for(let s=0;s<=R.total;s+=ss){const x=I.px(s);c.beginPath();c.moveTo(x,I.bot);c.lineTo(x,I.bot-5);c.stroke();c.textAlign='center';c.fillText(Math.round(s)+'',x,I.bot-7)}
  c.restore();window.__gfxLS=(window.__gfxLS||0)+1}catch(e){window.__gfxErr='ls '+e.message}};
-// ---------- graphics v0.43: text halos on plan and sections (readability over contours)
+// ---------- graphics v0.44: text halos on plan and sections (readability over contours)
 function withHalo(ctx,fn){if(S.gfx===false)return fn();const o=ctx.fillText;ctx.fillText=function(t,x,y,m){ctx.save();ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(t,x,y);ctx.restore();window.__halo=(window.__halo||0)+1;return o.call(ctx,t,x,y,m)};try{return fn()}finally{ctx.fillText=o}}
 const _dp14=drawPlan;drawPlan=function(){return withHalo(pc,()=>_dp14())};
 const _dxs14=drawXS;drawXS=function(){return withHalo($('xs').getContext('2d'),()=>_dxs14())};
-// ---------- graphics v0.43: coordinate ticks (E along top, N along left) on the plan
+// ---------- graphics v0.44: coordinate ticks (E along top, N along left) on the plan
 const _dp15=drawPlan;drawPlan=function(){_dp15();if(S.gfx===false)return;try{const d=window.devicePixelRatio||1,w=plan.width/d,h=plan.height/d;pc.save();pc.setTransform(d,0,0,d,0,0);pc.direction='ltr';pc.textAlign='start';
  const st=niceStep(90/sc);pc.font='9px Tahoma';pc.strokeStyle='#64748b';pc.lineWidth=1;pc.fillStyle='#334155';
  pc.fillStyle='rgba(255,255,255,.8)';pc.fillRect(0,0,w,12);pc.fillRect(0,0,34,h);pc.fillStyle='#334155';
  for(let x=Math.ceil(0/st)*st;x<=W;x+=st){const px=X(x);if(px<36||px>w-4)continue;pc.beginPath();pc.moveTo(px,0);pc.lineTo(px,8);pc.stroke();pc.fillText('E '+x,px+2,10)}
  for(let y=0;y<=H;y+=st){const py=Y(y);if(py<14||py>h-4)continue;pc.beginPath();pc.moveTo(0,py);pc.lineTo(8,py);pc.stroke();pc.fillText('N'+y,9,py+3)}
  pc.restore();window.__gfxTicks=(window.__gfxTicks||0)+1}catch(e){window.__gfxErr='ticks '+e.message}};
-// ---------- graphics v0.43: long-section cut/fill tint between ground and design grade
+// ---------- graphics v0.44: long-section cut/fill tint between ground and design grade
 const _dls16=drawLS;drawLS=function(){_dls16();if(S.gfx===false)return;try{const cv=$('ls'),I=lsI;if(!I||!R||!R.smp||R.smp.length<2)return;const d=cv.width/I.w,c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.save();c.globalAlpha=.22;
  const sm=R.smp;let seg=[],sign=0;const flush=()=>{if(seg.length<2){seg=[];return}c.fillStyle=sign>0?'#e76f51':'#2a9d8f';c.beginPath();seg.forEach((q,i)=>i?c.lineTo(I.px(q.s),I.py(q.z)):c.moveTo(I.px(q.s),I.py(q.z)));for(let i=seg.length-1;i>=0;i--)c.lineTo(I.px(seg[i].s),I.py(seg[i].g));c.closePath();c.fill();seg=[]};
  for(const q of sm){const g=ground(q.x,q.y),z=q.z,sg=(g-z)>0?1:-1;if(sg!==sign){flush();sign=sg}seg.push({s:q.s,z,g})}flush();c.restore();window.__gfxLSfill=(window.__gfxLSfill||0)+1}catch(e){window.__gfxErr='lsfill '+e.message}};
-// ---------- v0.43: local PNG export of plan / cross-section / long section (download to the user's own device only)
+// ---------- v0.44: local PNG export of plan / cross-section / long section (download to the user's own device only)
 function buildPng(){const side=$('side');let card=$('pngcard');if(!card){card=document.createElement('div');card.className='card';card.id='pngcard';side.insertBefore(card,$('legend'))}
  card.innerHTML='';const h=document.createElement('h3');h.textContent=L('تصدير صور PNG','Export PNG images');card.appendChild(h);
  [['v3d',L('المنظور ثلاثي الأبعاد','3D view'),()=>c3],['plan',L('المسقط','Plan'),()=>plan],['xs',L('القطاع العرضي','Cross-section'),()=>$('xs')],['ls',L('القطاع الطولي','Long section'),()=>$('ls')]].forEach(([id,t,get])=>{const b=document.createElement('button');b.className='btn';b.id='png_'+id;b.textContent=t;b.style.margin='2px';b.onclick=()=>pngOut(id,get());card.appendChild(b)})}
@@ -1076,31 +1076,31 @@ function pngOut(id,cv){const o=document.createElement('canvas');o.width=cv.width
  const s=Math.max(1,Math.round(o.height/40)),fs=Math.round(o.height/45);x.fillStyle='#0b2540';x.font='bold '+fs+'px Tahoma';x.fillText('InfraPilot | '+id+' | '+new Date().toISOString().slice(0,10),8,o.height-8);
  o.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='infrapilot_'+id+'.png';document.body.appendChild(a);a.click();a.remove();window.__pngOut=(window.__pngOut||0)+1;window.__pngSize=b.size;setTimeout(()=>URL.revokeObjectURL(u),2000)},'image/png')}
 const _bld17=build;build=function(){_bld17();buildPng()};
-// ---------- v0.43: cross-section ground hatch (diagonal lines below natural ground)
+// ---------- v0.44: cross-section ground hatch (diagonal lines below natural ground)
 const _dxs18=drawXS;drawXS=function(){_dxs18();if(S.gfx===false)return;try{const cv=$('xs'),r=cv.getBoundingClientRect(),d=cv.width/Math.max(r.width,1),c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);const w=r.width,h=r.height;
  const k=clamp(Math.round(S.st/100*R.total/STEP),0,R.smp.length-1),cs=R.smp[k];const span=Math.max(cs.hwL+cs.side.L.toe,cs.hwR+cs.side.R.toe,15)+4;let lo=1e9,hi=-1e9;const gp=[];
  for(let o=-span;o<=span;o+=0.5){const sd=o>=0?'L':'R',P=cs.side[sd],ao=Math.abs(o);const g=ground(cs.x+P.nx*ao,cs.y+P.ny*ao);const f=ao<=P.hw?rz(P,ao):(ao-P.hw<=P.toe?profileZ(ao-P.hw,P):g);gp.push([o,g]);lo=Math.min(lo,g,f);hi=Math.max(hi,g,f)}
  const sx=w/(2*span),sy=(h-24)/Math.max(hi-lo,1);const px=o=>w/2+o*sx,py=z=>h-10-(z-lo)*sy;
  c.save();c.beginPath();gp.forEach((q,i)=>i?c.lineTo(px(q[0]),py(q[1])):c.moveTo(px(q[0]),py(q[1])));c.lineTo(w,h);c.lineTo(0,h);c.closePath();c.clip();
  c.strokeStyle='rgba(120,100,70,.35)';c.lineWidth=.8;c.beginPath();for(let x=-h;x<w;x+=7){c.moveTo(x,h);c.lineTo(x+h,0)}c.stroke();c.restore();window.__gfxHatch=(window.__gfxHatch||0)+1}catch(e){window.__gfxErr='hatch '+e.message}};
-// ---------- v0.43: UI toggle for the v0.43-v0.43 graphics enhancements (S.gfx, S.haze)
+// ---------- v0.44: UI toggle for the v0.44-v0.44 graphics enhancements (S.gfx, S.haze)
 const _bpng19=buildPng;buildPng=function(){_bpng19();const card=$('pngcard');if(!card)return;const lb=document.createElement('label');lb.style.cssText='display:block;margin:6px 2px;font-size:12px';const ck=document.createElement('input');ck.type='checkbox';ck.id='gfx_ck';ck.checked=S.gfx!==false;ck.onchange=()=>{S.gfx=ck.checked;S.haze=ck.checked;refresh()};lb.appendChild(ck);lb.appendChild(document.createTextNode(' '+L('رسومات محسّنة (ضباب، ظلال، شبكات، طبقات)','Enhanced graphics (haze, shading, grids, layers)')));card.appendChild(lb)};
-// ---------- v0.43: cross-section centreline level callout (FG, NG, difference)
+// ---------- v0.44: cross-section centreline level callout (FG, NG, difference)
 const _dxs20=drawXS;drawXS=function(){_dxs20();try{const cv=$('xs'),r=cv.getBoundingClientRect(),d=cv.width/Math.max(r.width,1),c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.direction='ltr';
  const k=clamp(Math.round(S.st/100*R.total/STEP),0,R.smp.length-1),cs=R.smp[k];const fg=cs.z,ng=ground(cs.x,cs.y),df=fg-ng;
  const t=['FG '+fg.toFixed(2),'NG '+ng.toFixed(2),(df>=0?'Fill ':'Cut ')+Math.abs(df).toFixed(2)+' m'];c.save();c.font='bold 10px Tahoma';c.textAlign='start';const w=Math.max(...t.map(s=>c.measureText(s).width))+10,x=8,y=18;
  c.fillStyle='rgba(255,255,255,.88)';c.fillRect(x,y,w,40);c.strokeStyle='#cbd5e1';c.strokeRect(x,y,w,40);c.fillStyle='#0b2540';t.forEach((s,i)=>{c.fillStyle=i===2?(df>=0?'#c2410c':'#0f766e'):'#0b2540';c.fillText(s,x+5,y+12+i*12)});c.restore();window.__xsCall=(window.__xsCall||0)+1}catch(e){window.__gfxErr='xscall '+e.message}};
-// ---------- v0.43: 3D compass that rotates with the camera (north in screen space)
+// ---------- v0.44: 3D compass that rotates with the camera (north in screen space)
 const _d3_21=draw3D;draw3D=function(){_d3_21();if(S.gfx===false)return;try{const d=c3.width/(c3.getBoundingClientRect().width||c3.width),w=c3.width/d,h=c3.height/d,K=cam(w,h);let sx=K.ry,sy=-K.uy;const l=Math.hypot(sx,sy)||1;sx/=l;sy/=l;
  cc.setTransform(d,0,0,d,0,0);cc.save();const x=w-38,y=48;cc.fillStyle='rgba(255,255,255,.85)';cc.beginPath();cc.arc(x,y,24,0,7);cc.fill();cc.strokeStyle='#0b2540';cc.lineWidth=1;cc.stroke();
  const px=-sy,py=sx;cc.fillStyle='#d62828';cc.beginPath();cc.moveTo(x+sx*19,y+sy*19);cc.lineTo(x+px*6-sx*4,y+py*6-sy*4);cc.lineTo(x-px*6-sx*4,y-py*6-sy*4);cc.closePath();cc.fill();
  cc.fillStyle='#64748b';cc.beginPath();cc.moveTo(x-sx*17,y-sy*17);cc.lineTo(x+px*5+sx*2,y+py*5+sy*2);cc.lineTo(x-px*5+sx*2,y-py*5+sy*2);cc.closePath();cc.fill();
  cc.fillStyle='#0b2540';cc.font='bold 10px Tahoma';cc.textAlign='center';cc.fillText('N',x+sx*29*0.0+sx*0,y+4+(sy<0?0:0)-0);cc.restore();window.__compass3d=(window.__compass3d||0)+1;window.__compassDir=[sx,sy]}catch(e){window.__gfxErr='compass '+e.message}};
-// ---------- v0.43: plan slope ticks (edge of pavement to toe of batter), orange = fill, green = cut
+// ---------- v0.44: plan slope ticks (edge of pavement to toe of batter), orange = fill, green = cut
 const _dp22=drawPlan;drawPlan=function(){_dp22();if(S.gfx===false||typeof R==='undefined'||!R||!R.smp)return;try{const d=window.devicePixelRatio||1;pc.save();pc.setTransform(d,0,0,d,0,0);pc.lineWidth=.8;let n=0;const sm=R.smp,step=Math.max(1,Math.round(9/(STEP*sc)));
  for(let i=0;i<sm.length;i+=step){for(const sd of['L','R']){const P=sm[i].side[sd];if(!(P.toe>0.3))continue;const L2=(i%(2*step)===0)?1:0.55;pc.strokeStyle=P.sgn>0?'rgba(194,100,40,.75)':'rgba(40,130,90,.75)';pc.beginPath();pc.moveTo(X(P.ex),Y(P.ey));pc.lineTo(X(P.ex+P.nx*P.toe*L2),Y(P.ey+P.ny*P.toe*L2));pc.stroke();n++}}
  pc.restore();window.__slopeTicks=n}catch(e){window.__gfxErr='slope '+e.message}};
-// ---------- v0.43: plan legend (contour interval, slope ticks, scale note)
+// ---------- v0.44: plan legend (contour interval, slope ticks, scale note)
 const _dp23=drawPlan;drawPlan=function(){_dp23();if(S.gfx===false)return;try{const d=window.devicePixelRatio||1,w=plan.width/d;pc.save();pc.setTransform(d,0,0,d,0,0);pc.direction='ltr';pc.textAlign='start';
  const x=40,y=18,bw=190,bh=50;pc.fillStyle='rgba(255,255,255,.9)';pc.fillRect(x,y,bw,bh);pc.strokeStyle='#cbd5e1';pc.strokeRect(x,y,bw,bh);pc.font='10px Tahoma';pc.fillStyle='#0b2540';
  if(lang==='ar'){pc.direction='rtl';pc.textAlign='left'}pc.fillText(L('فاصل الكنتور ','Contour interval ')+CI+' m',x+6,y+13);pc.direction='ltr';pc.textAlign='start';
@@ -1109,29 +1109,172 @@ const _dp23=drawPlan;drawPlan=function(){_dp23();if(S.gfx===false)return;try{con
  pc.strokeStyle='#4a5d70';pc.lineWidth=1.2;pc.beginPath();pc.moveTo(x+100,y+24);pc.lineTo(x+120,y+24);pc.stroke();pc.fillText(L('كنتور التصميم','Design contour'),x+124-4,y+27);
  pc.strokeStyle='rgba(90,110,90,.7)';pc.setLineDash([3,3]);pc.beginPath();pc.moveTo(x+100,y+38);pc.lineTo(x+120,y+38);pc.stroke();pc.setLineDash([]);pc.fillText(L('كنتور طبيعي','Natural contour'),x+124-4,y+41);
  pc.restore();window.__legendPlan=(window.__legendPlan||0)+1}catch(e){window.__gfxErr='legend '+e.message}};
-// ---------- v0.43: 3D chainage labels every 50 m along the road
+// ---------- v0.44: 3D chainage labels every 50 m along the road
 const _d3_24=draw3D;draw3D=function(){_d3_24();if(S.gfx===false||!R||!R.smp||R.smp.length<2)return;try{const d=c3.width/(c3.getBoundingClientRect().width||c3.width),w=c3.width/d,h=c3.height/d,K=cam(w,h);cc.setTransform(d,0,0,d,0,0);cc.save();cc.font='bold 10px Tahoma';cc.textAlign='center';cc.direction='ltr';let n=0,next=0;
  for(const q of R.smp){if(q.s+1e-6<next)continue;next=Math.floor(q.s/50)*50+50;const p=pj(K,q.x,q.y,q.z+1.2);if(!p||p[0]<0||p[0]>w||p[1]<0||p[1]>h)continue;const t=Math.round(q.s)+'';cc.lineWidth=3;cc.strokeStyle='rgba(255,255,255,.9)';cc.strokeText(t,p[0],p[1]);cc.fillStyle='#0b2540';cc.fillText(t,p[0],p[1]);n++}
  cc.restore();window.__ch3d=n}catch(e){window.__gfxErr='ch3d '+e.message}};
-// ---------- v0.43: long-section vertical exaggeration note
+// ---------- v0.44: long-section vertical exaggeration note
 const _dls25=drawLS;drawLS=function(){_dls25();try{const cv=$('ls'),I=lsI;if(!I||!R)return;const d=cv.width/I.w,c=cv.getContext('2d');const hx=Math.abs(I.px(100)-I.px(0))/100,vy=Math.abs(I.py(1)-I.py(0));if(!(hx>0))return;const ex=vy/hx;
  c.setTransform(d,0,0,d,0,0);c.direction='ltr';c.save();c.font='bold 10px Tahoma';c.textAlign='start';const t=L('تكبير رأسي ×','Vertical exaggeration ×')+(ex>=10?ex.toFixed(0):ex.toFixed(1));c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(t,16,I.bot-20);c.fillStyle='#475569';c.fillText(t,16,I.bot-20);c.restore();window.__vexag=ex}catch(e){window.__gfxErr='vexag '+e.message}};
-// ---------- v0.43: cross-section edge-of-pavement level labels
+// ---------- v0.44: cross-section edge-of-pavement level labels
 const _dxs26=drawXS;drawXS=function(){_dxs26();if(S.gfx===false)return;try{const cv=$('xs'),r=cv.getBoundingClientRect(),d=cv.width/Math.max(r.width,1),c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.direction='ltr';const w=r.width,h=r.height;
  const k=clamp(Math.round(S.st/100*R.total/STEP),0,R.smp.length-1),cs=R.smp[k];const span=Math.max(cs.hwL+cs.side.L.toe,cs.hwR+cs.side.R.toe,15)+4;let lo=1e9,hi=-1e9;
  for(let o=-span;o<=span;o+=0.5){const sd=o>=0?'L':'R',P=cs.side[sd],ao=Math.abs(o);const g=ground(cs.x+P.nx*ao,cs.y+P.ny*ao);const f=ao<=P.hw?rz(P,ao):(ao-P.hw<=P.toe?profileZ(ao-P.hw,P):g);lo=Math.min(lo,g,f);hi=Math.max(hi,g,f)}
  const sx=w/(2*span),sy=(h-24)/Math.max(hi-lo,1);const px=o=>w/2+o*sx,py=z=>h-10-(z-lo)*sy;c.save();c.font='bold 9px Tahoma';c.textAlign='center';
  for(const sd of['L','R']){const P=cs.side[sd],z=rz(P,P.hw),x=px(sd==='L'?P.hw:-P.hw),y=py(z)-14;const t=z.toFixed(2);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(t,x,y);c.fillStyle='#0b2540';c.fillText(t,x,y);c.beginPath();c.arc(x,py(z),2.5,0,7);c.fillStyle='#ffb703';c.fill();c.strokeStyle='#0b2540';c.lineWidth=1;c.stroke()}
  c.restore();window.__edgeLbl=(window.__edgeLbl||0)+1}catch(e){window.__gfxErr='edge '+e.message}};
-// ---------- v0.43: plan cross-ticks at every 50 m station (short line across the pavement and a bit beyond)
+// ---------- v0.44: plan cross-ticks at every 50 m station (short line across the pavement and a bit beyond)
 const _dp27=drawPlan;drawPlan=function(){_dp27();if(S.gfx===false||typeof R==='undefined'||!R||!R.smp)return;try{const d=window.devicePixelRatio||1;pc.save();pc.setTransform(d,0,0,d,0,0);pc.strokeStyle='#0b2540';pc.lineWidth=1.4;let n=0,next=0;
  for(const q of R.smp){if(q.s+1e-6<next)continue;next=Math.floor(q.s/50)*50+50;const a=q.side.L,b=q.side.R;pc.beginPath();pc.moveTo(X(a.ex+a.nx*1.2),Y(a.ey+a.ny*1.2));pc.lineTo(X(b.ex+b.nx*1.2),Y(b.ey+b.ny*1.2));pc.stroke();n++}
  pc.restore();window.__xticks=n}catch(e){window.__gfxErr='xticks '+e.message}};
-// ---------- v0.43: remember the enhanced-graphics choice between sessions (this browser only)
+// ---------- v0.44: remember the enhanced-graphics choice between sessions (this browser only)
 try{const v=localStorage.getItem('ip_gfx');if(v==='0'){S.gfx=false;S.haze=false}}catch(e){}
 const _bpng28=buildPng;buildPng=function(){_bpng28();const ck=$('gfx_ck');if(ck){ck.checked=S.gfx!==false;const o=ck.onchange;ck.onchange=function(){o&&o.call(ck);try{localStorage.setItem('ip_gfx',ck.checked?'1':'0');window.__gfxSaved=ck.checked?'1':'0'}catch(e){}}}};
-// ---------- v0.43: Alt+Left / Alt+Right step the cross-section station by 10 m (Shift = 50 m)
+// ---------- v0.44: Alt+Left / Alt+Right step the cross-section station by 10 m (Shift = 50 m)
 document.addEventListener('keydown',e=>{if(!e.altKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;if(!R||!R.total)return;e.preventDefault();const m=e.shiftKey?50:10,dir=e.key==='ArrowRight'?1:-1;S.st=clamp(S.st+dir*m/R.total*100,0,100);window.__stepKey=(window.__stepKey||0)+1;refresh()});
+// ---------- v0.44: visible graphics toggle + hover/long-press tooltips on every control
+(function(){
+const D=`#bproj|ابدأ مشروعًا جديدًا (يمسح الحالي)|Start a new project (clears the current one)
+لوحة 3D|3D canvas|عرض ثلاثي الأبعاد للطريق والأرض|Show the 3D view of the road and terrain
+مقسوم|Split|عرض 3D والمسقط جنبًا إلى جنب|Show 3D and plan side by side
+مسقط 2D|Plan 2D|عرض المسقط الأفقي (من فوق)|Show the plan (top-down) view
+#bsheet|لوحة الطباعة (غير متاحة بعد)|Print sheet (not available yet)
+#blim|حدود التصميم والتحذيرات|Design limits and warnings
+#blang|التبديل بين العربية والإنجليزية|Switch between Arabic and English
+#bside|إظهار/إخفاء اللوحة الجانبية|Show or hide the side panel
+الطبقات|Layers|إدارة الطبقات|Layer manager
+المناسيب|Levels|المناسيب|Levels
+تصدير|Export|قائمة التصدير (صور PNG وCSV)|Export menu (PNG images, CSV)
+استوديو العرض|Render Studio|استوديو العرض|Render studio
+قياس|Measure|قياس المسافات على الرسم|Measure distances on the drawing
+محاذاة|Align|محاذاة العناصر|Align items
+تعليقات|Annotate|إضافة ملاحظات وتعليقات|Add notes and annotations
+الجداول|Schedules|جداول القطاعات والكميات|Section and quantity tables
+الطرق|Roads|أدوات الطرق: عرض، ميول، كود التصميم، منحنيات رأسية|Road tools: width, batters, design code, vertical curves
+مسارات|Paths|مسارات المشاة|Footpaths
+خطوط|Strings|خطوط التصميم|Design strings
+مساحات|Areas|مساحات وقطع أراضٍ|Areas and parcels
+مباني|Buildings|مباني|Buildings
+مواقف|Parking|مواقف السيارات|Parking
+تتبع المركبات|Vehicle tracking|تتبع مسار المركبة|Vehicle swept path
+المحاور|Alignments|محاور الطريق (المسقط الأفقي)|Road alignments (horizontal geometry)
+كباري|Bridges|كباري|Bridges
+الصرف|Drainage|مواسير الصرف وقطاعاتها|Drainage pipes and their sections
+خدمات|Services|مرافق وخدمات|Utilities and services
+غرفة تفتيش|Chamber|غرفة تفتيش|Manhole chamber
+حائط رأسي|Headwall|حائط رأسي للمواسير|Pipe headwall
+إنارة|Lights|أعمدة الإنارة|Street lights
+كهرباء|Elec Utils|خدمات الكهرباء|Electrical utilities
+لافتات|Signs|لافتات مرورية|Traffic signs
+عناصر|Props|عناصر الموقع|Site props
+حفر وردم|Cut & Fill|كميات الحفر والردم|Cut and fill quantities
+استيراد سطح|Import Surface|استيراد سطح أرض|Import a ground surface
+تعديل النقاط|Edit points|تعديل نقاط الأرض (E وN والمنسوب)|Edit ground points (E, N, level)
+نموذج الأرض|Ground Model|نموذج الأرض ونقاطه|Ground model and its points
+التعارضات|Clashes|فحص التعارض بين العناصر|Clash checking
+تحديد/نقل|Select/Move|تحديد وتحريك العناصر|Select and move items
+رسم حر|Sketch|رسم بخط حر|Freehand sketch
+خط|Line|رسم خط مستقيم|Draw a straight line
+بوليلاين|Polyline|رسم خط متعدد القطع|Draw a polyline
+قوس|Arc|رسم قوس|Draw an arc
+إزاحة|Offset|إزاحة خط (غير متاحة بعد)|Offset a line (not available yet)
+تمديد|Extend|تمديد خط (غير متاحة بعد)|Extend a line (not available yet)
+إضافة رأس|Add vertex|إضافة نقطة (رأس) على الخط|Add a vertex to a line
+#dist|اكتب طول الخط التالي ثم Enter|Type the next segment length, then Enter
+#beye|إظهار/إخفاء الرسم الحر|Show or hide the sketch
+#bdel|حذف المحدد|Delete the selection
+#bx|إلغاء الأداة الحالية|Cancel the current tool
+#bundo|تراجع|Undo
+#bredo|إعادة|Redo
+#bpen|أداة القلم|Pen tool
+#bmove|أداة التحريك|Move tool
+#berase|أداة المسح|Erase tool
+#bcopy|نسخ|Copy
+علوي|Top|منظر علوي|Top view
+ISO|ISO|منظر ايزومتري|Isometric view
+أمامي|Front|منظر أمامي|Front view
+جانبي|Side|منظر جانبي|Side view
+ملاءمة|Fit|ملاءمة المشروع في الشاشة|Fit the project to the screen
+#ex|مبالغة الارتفاع في عرض 3D|Height exaggeration in the 3D view
+#mode|نمط تلوين الأرض|Terrain colouring mode
+#cont|إظهار/إخفاء خطوط الكنتور|Show or hide contour lines
+#driv|قيادة افتراضية على طول الطريق|Virtual drive along the road
+#bm|وضع التحريك (باليد) في المسقط|Pan mode in the plan view
+#bz1|تكبير المسقط|Zoom in on the plan
+#bz2|تصغير المسقط|Zoom out of the plan
+#bf|ملاءمة المسقط في الشاشة|Fit the plan to the screen
+#cta|ابدأ برسم محور الطريق الأول|Start drawing your first road centreline
+#dk1|إظهار/إخفاء شريط القطاعات والكميات|Show or hide the sections and quantities bar
+#dk2|إظهار/إخفاء اللوحة الجانبية|Show or hide the side panel
+#dk3|إظهار/إخفاء الشريط العلوي|Show or hide the top bar
+#dk4|وضع الرسم الكبير (يخفي اللوحات)|Large drawing mode (hides panels)
+#stn|اختر المحطة للقطاع العرضي (Alt+سهم يحركها 10 م)|Pick the cross-section station (Alt+arrow moves it 10 m)
+#addp|إضافة نقطة أرض جديدة|Add a new ground point
+#exp|تصدير نقاط الأرض كملف CSV على جهازك|Export ground points as a CSV file on your device
+#addw|إضافة زيادة عرض (حارة إضافية أو جيب)|Add a widening (extra lane or lay-by)
+#addz|إضافة منطقة ميل أو بنش أو خندق V|Add a slope, bench or V-ditch zone
+#ddraw|رسم ماسورة صرف جديدة|Draw a new drainage pipe
+#dsec|عرض قطاع الماسورة وجدولها|Show the pipe section and table
+#ucl|فحص التعارض مع الخدمات|Run the clash check
+#rbadd|إضافة دوار|Add a roundabout
+#sadd|إضافة طريق فرعي|Add a side road
+#addsup|إضافة تدرج للميل العرضي (سوبرإليفيشن)|Add a superelevation transition
+#sugsup|اقتراح تلقائي من السرعة (تقدير مبدئي)|Auto-suggest from design speed (preliminary)
+#cdsel|اختيار كود التصميم|Choose the design code
+#cdsp|سرعة التصميم حسب الكود|Design speed from the code
+#vcon|تفعيل المنحنيات الرأسية|Enable vertical curves
+#vcm|طريقة تحديد المنحنى الرأسي|How the vertical curve is set
+#vck|قيمة K للمنحنى الرأسي|K value for the vertical curve
+#png_v3d|حفظ صورة PNG للمنظور ثلاثي الأبعاد|Save a PNG of the 3D view
+#png_plan|حفظ صورة PNG للمسقط|Save a PNG of the plan
+#png_xs|حفظ صورة PNG للقطاع العرضي|Save a PNG of the cross-section
+#png_ls|حفظ صورة PNG للقطاع الطولي|Save a PNG of the long section
+#gfx_ck|تشغيل/إيقاف الرسومات المحسّنة (ضباب وظلال وتفاصيل)|Turn enhanced graphics (haze, shading, detail) on or off
+#gfxbtn|تشغيل/إيقاف الرسومات المحسّنة (ضباب وظلال وتفاصيل)|Turn enhanced graphics (haze, shading, detail) on or off
+#elm|مستويات الحواف: الطرفين فقط أو كل نقطة|Edge levels: ends only or every point
+#bsn|إعدادات الالتقاط (Snap)|Snap settings
+#bsty|أنماط العرض|Display styles
+#mx|إغلاق|Close
+#c3d|اسحب للدوران، عجلة الماوس للتقريب، Shift+سحب للتحريك|Drag to rotate, wheel to zoom, Shift+drag to pan
+#plan|المسقط: اسحب للتحريك وعجلة الماوس للتقريب|Plan: drag to pan, wheel to zoom
+#xs|القطاع العرضي عند المحطة المختارة|Cross-section at the chosen station
+#ls|القطاع الطولي للطريق|Long section of the road
+حذف|Delete|حذف هذا السطر|Delete this row`.split('\n').map(l=>l.split('|'));
+const byId={},byTxt={};
+for(const r of D){if(r[0][0]==='#')byId[r[0].slice(1)]=[r[1],r[2]];else{const v=[r[2],r[3]];byTxt[r[0]]=v;byTxt[r[1]]=v}}
+const norm=t=>(t||'').replace(/^BETA\s*/,'').replace(/^[+✎▶▾▴◂\s]+/,'').replace(/\s+/g,' ').trim();
+function labelOf(e){let l=e.closest('label');if(l)return norm(l.innerText);let p=e.previousElementSibling;while(p){if(p.tagName==='LABEL')return norm(p.innerText);p=p.previousElementSibling}const par=e.parentElement;if(par){const q=par.querySelector('label');if(q)return norm(q.innerText)}return''}
+function tipFor(e){
+ let t=byId[e.id];if(!t)t=byTxt[norm(e.innerText)];
+ let s;
+ if(t)s=lang==='ar'?t[0]:t[1];
+ else{const lb=labelOf(e),tx=norm(e.innerText||e.value||'');
+  if(e.tagName==='INPUT'&&e.type==='checkbox')s=lb?L('تشغيل/إيقاف: '+lb,'Turn on/off: '+lb):L('تشغيل/إيقاف','Turn on/off');
+  else if(e.tagName==='INPUT'&&e.type==='range')s=lb?L('اسحب لتغيير: '+lb,'Drag to change: '+lb):L('اسحب لتغيير القيمة','Drag to change the value');
+  else if(e.tagName==='INPUT')s=lb?L('اكتب قيمة: '+lb,'Type a value: '+lb):L('اكتب قيمة','Type a value');
+  else if(e.tagName==='SELECT')s=lb?L('اختر: '+lb,'Choose: '+lb):L('اختر من القائمة','Choose from the list');
+  else if(e.tagName==='LABEL')s=L('الإعداد: '+tx,'Setting: '+tx);
+  else s=L('زر: '+tx,'Button: '+tx)}
+ if(e.classList&&e.classList.contains('soon')&&!/غير متاحة|not available|قريبًا/.test(s))s+=L(' (قريبًا)',' (coming soon)');
+ return s}
+const tt=document.createElement('div');tt.id='ttip';tt.style.cssText='position:fixed;z-index:99999;pointer-events:none;background:#16202b;color:#fff;font-size:12px;line-height:1.4;padding:6px 9px;border-radius:6px;max-width:260px;box-shadow:0 3px 10px #0006;display:none';document.body.appendChild(tt);
+let timer=null,cur=null;
+function hide(){clearTimeout(timer);timer=null;cur=null;tt.style.display='none'}
+function show(e,x,y){const s=tipFor(e);if(!s)return;tt.textContent=s;tt.dir=lang==='ar'?'rtl':'ltr';tt.style.display='block';const w=tt.offsetWidth,h=tt.offsetHeight;let l=Math.min(innerWidth-w-4,Math.max(4,x+12)),tp=y+18;if(tp+h>innerHeight-4)tp=Math.max(4,y-h-10);tt.style.left=l+'px';tt.style.top=tp+'px';window.__tipShown=(window.__tipShown||0)+1;window.__tipText=s}
+const SEL='button,select,input,label,canvas';
+document.addEventListener('mouseover',ev=>{const e=ev.target.closest&&ev.target.closest(SEL);if(!e||e===cur)return;hide();cur=e;const x=ev.clientX,y=ev.clientY;timer=setTimeout(()=>show(e,x,y),300)},true);
+document.addEventListener('mouseout',ev=>{if(cur&&!(ev.relatedTarget&&cur.contains(ev.relatedTarget)))hide()},true);
+document.addEventListener('mousedown',hide,true);document.addEventListener('wheel',hide,{capture:true,passive:true});document.addEventListener('keydown',hide,true);
+let lp=null;
+document.addEventListener('touchstart',ev=>{const e=ev.target.closest&&ev.target.closest(SEL);if(!e)return;const t=ev.touches[0],x=t.clientX,y=t.clientY;clearTimeout(lp);lp=setTimeout(()=>{show(e,x,y);setTimeout(hide,2500)},550)},{capture:true,passive:true});
+['touchend','touchmove','touchcancel'].forEach(n=>document.addEventListener(n,()=>clearTimeout(lp),{capture:true,passive:true}));
+// visible graphics toggle next to the view buttons (bottom corner of the 3D view)
+const cube=document.getElementById('cube');
+if(cube&&cube.parentElement){const b=document.createElement('button');b.id='gfxbtn';b.style.cssText='position:absolute;bottom:80px;inset-inline-start:10px;z-index:3;height:30px;padding:0 10px;border:1px solid #2a7;background:#fff;border-radius:5px;font-size:12px;cursor:pointer;font-weight:600';cube.parentElement.appendChild(b);
+ const lab=()=>{b.textContent=(S.gfx!==false?'✔ ':'✖ ')+L('رسومات محسّنة','Enhanced graphics');b.style.background=S.gfx!==false?'#e6f7ee':'#fff'};
+ b.onclick=()=>{S.gfx=!(S.gfx!==false);S.haze=S.gfx;const ck=document.getElementById('gfx_ck');if(ck)ck.checked=S.gfx;try{localStorage.setItem('ip_gfx',S.gfx?'1':'0')}catch(e){}window.__gfxBtn=(window.__gfxBtn||0)+1;lab();refresh()};
+ const _ch=chrome;chrome=function(){_ch.apply(this,arguments);lab()};lab()}
+})();
 // ---------- init
 (function(){if(!S.drain)S.drain={nodes:[],pipes:[],dia:300,grade:1,cover:0.9};if(!S.rbs)S.rbs=[];if(!S.sides)S.sides=[];if(!S.pave)S.pave=defPave();if(!S.util)S.util={lines:[],clash:0.3,rcover:0.6};chrome();build();hist();setView('3d');camReset();fitView();refresh();if(!hasSaved)openStart();else if(S.real){loadReal().then(()=>{compute();build();refresh()}).catch(()=>{})}})();
 </script></body></html>
